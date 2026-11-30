@@ -19,7 +19,8 @@ $path = $base !== '' && str_starts_with($path, $base . '/') ? substr($path, strl
         <header>
             <div class="container header">
                 <a class="brand" href="<?= e(url('/')) ?>">YKS MASTER</a>
-                <nav aria-label="Ana menü">
+                <button type="button" class="menu-toggle" aria-expanded="true" aria-controls="main-menu" hidden>Menü</button>
+                <nav id="main-menu" aria-label="Ana menü">
                     <?php if (Auth::user()): ?>
                         <?php $links = Auth::hasRole('admin')
                             ? ['/yonetim' => 'Yönetim', '/katalog' => 'Katalog']

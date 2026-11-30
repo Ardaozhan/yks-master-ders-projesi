@@ -17,6 +17,8 @@ YKS sınavına hazırlanırken günlük çalışma planımı takip etmeme yardı
 
 - Konu ilerlemesi takibi.
 
+- Mobil menü.
+
 ## Kullanılan teknolojiler
 
 PHP 8.2, PDO, MySQL veya MariaDB 10.4 (XAMPP), HTML, CSS ve JavaScript kullandım.

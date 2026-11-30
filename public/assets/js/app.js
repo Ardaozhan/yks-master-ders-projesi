@@ -86,6 +86,18 @@ const App = {
     }
   },
   init() {
+    const menu = document.querySelector('.menu-toggle');
+    const nav = document.getElementById('main-menu');
+    if (menu && nav) {
+      menu.hidden = false;
+      menu.setAttribute('aria-expanded', 'false');
+      nav.classList.add('menu-collapsed');
+      menu.addEventListener('click', () => {
+        const expanded = menu.getAttribute('aria-expanded') === 'true';
+        menu.setAttribute('aria-expanded', String(!expanded));
+        nav.classList.toggle('menu-collapsed', expanded);
+      });
+    }
     this.selects();
     document.querySelectorAll('form[method="post"]').forEach(form => {
       form.noValidate = true;
