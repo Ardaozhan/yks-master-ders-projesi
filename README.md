@@ -15,6 +15,8 @@ YKS sınavına hazırlanırken günlük çalışma planımı takip etmeme yardı
 
 - Haftalık özet sayfası.
 
+- Konu ilerlemesi takibi.
+
 ## Kullanılan teknolojiler
 
 PHP 8.2, PDO, MySQL veya MariaDB 10.4 (XAMPP), HTML, CSS ve JavaScript kullandım.
@@ -46,7 +48,6 @@ Misafirler ana sayfayı, kayıt ve giriş sayfalarını kullanır. Öğrenciler 
 
 ## Geliştirme devam ediyor
 
-- Konu ilerlemesi
 - Çalışma geçmişi
 - Profil
 - Yönetici paneli

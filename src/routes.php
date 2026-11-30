@@ -8,6 +8,7 @@ use App\Controllers\CatalogController;
 use App\Controllers\AdminController;
 use App\Controllers\PlanController;
 use App\Controllers\SummaryController;
+use App\Controllers\ProgressController;
 use App\Controllers\Api\PlanApiController;
 
 $router->add('GET', '/', [HomeController::class, 'index']);
@@ -23,6 +24,8 @@ $router->add('GET', '/api/subjects', [CatalogController::class, 'subjectsJson'],
 $router->add('GET', '/yonetim', [AdminController::class, 'index'], ['auth', 'role:admin']);
 
 $router->add('GET', '/haftalik', [SummaryController::class, 'index'], ['auth', 'role:student']);
+$router->add('GET', '/ilerleme', [ProgressController::class, 'index'], ['auth', 'role:student']);
+$router->add('POST', '/ilerleme', [ProgressController::class, 'store'], ['auth', 'role:student', 'csrf']);
 $router->add('GET', '/bugun', [PlanController::class, 'today'], ['auth', 'role:student']);
 $router->add('GET', '/plan/yeni', [PlanController::class, 'create'], ['auth', 'role:student']);
 $router->add('GET', '/plan/duzenle', [PlanController::class, 'edit'], ['auth', 'role:student']);
