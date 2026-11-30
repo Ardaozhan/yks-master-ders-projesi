@@ -27,7 +27,7 @@ $labels = ['planned' => 'Planlandı', 'in_progress' => 'Devam ediyor', 'complete
         <p>Durum: <span data-badge class="badge badge-<?= e($plan['status']) ?>"><?= e($labels[$plan['status']]) ?></span></p>
         <p data-message aria-live="polite"></p>
         <?php if ($plan['note']): ?>
-            <p>Not: <?= e($plan['note']) ?></p>
+            <p>Plan notu: <?= e($plan['note']) ?></p>
         <?php endif; ?>
         <div class="actions">
         <a class="button secondary" href="<?= e(url('/plan/duzenle?id=' . $plan['id'])) ?>">Düzenle</a>
@@ -58,9 +58,9 @@ $labels = ['planned' => 'Planlandı', 'in_progress' => 'Devam ediyor', 'complete
             <input id="actual-<?= e($plan['id']) ?>" name="actual_minutes" type="number" min="1" max="600"
                 value="<?= e($current ? $old['actual_minutes'] : ($plan['actual_minutes'] ?: '')) ?>">
             <span class="error"><?= e($current ? ($errors['actual_minutes'] ?? '') : '') ?></span>
-            <label for="note-<?= e($plan['id']) ?>">Not</label>
+            <label for="note-<?= e($plan['id']) ?>">Çalışma notu</label>
             <textarea id="note-<?= e($plan['id']) ?>" name="note" maxlength="255"><?= e(
-                $current ? $old['note'] : $plan['note']
+                $current ? $old['note'] : ($plan['record_note'] ?? '')
             ) ?></textarea>
             <span class="error"><?= e($current ? ($errors['note'] ?? '') : '') ?></span>
             <button type="submit">Durumu kaydet</button>

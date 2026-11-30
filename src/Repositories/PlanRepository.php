@@ -78,7 +78,7 @@ final class PlanRepository
             $stmt = $db->prepare($sql);
             $stmt->execute([$data['topic_id'], $data['date'], $data['target_minutes'], $data['note'], $id, $userId]);
             if ($plan['status'] !== 'planned') {
-                $this->record($id, $userId, $plan['actual_minutes'], $data['note']);
+                $this->record($id, $userId, $plan['actual_minutes'], $plan['record_note'] ?? '');
             }
             $this->commit($nested);
             return 1;
@@ -98,9 +98,9 @@ final class PlanRepository
                 $this->rollback($nested);
                 return 0;
             }
-            $sql = 'UPDATE study_plans SET status=?, note=?, updated_at=CURRENT_TIMESTAMP WHERE id=? AND user_id=?';
+            $sql = 'UPDATE study_plans SET status=?, updated_at=CURRENT_TIMESTAMP WHERE id=? AND user_id=?';
             $stmt = $db->prepare($sql);
-            $stmt->execute([$data['status'], $data['note'], $id, $userId]);
+            $stmt->execute([$data['status'], $id, $userId]);
             if ($data['status'] === 'planned') {
                 $sql = 'DELETE r FROM study_records r JOIN study_plans p ON p.id=r.plan_id WHERE p.id=? AND p.user_id=?';
                 $db->prepare($sql)->execute([$id, $userId]);
@@ -143,7 +143,7 @@ final class PlanRepository
     private function select(): string
     {
         return 'SELECT p.*, t.name AS topic_name, s.name AS subject_name, s.exam_type, s.id AS subject_id, '
-            . 'r.actual_minutes, COALESCE(r.note, p.note) AS note FROM study_plans p JOIN topics t ON t.id=p.topic_id '
+            . 'r.actual_minutes, r.note AS record_note FROM study_plans p JOIN topics t ON t.id=p.topic_id '
             . 'JOIN subjects s ON s.id=t.subject_id LEFT JOIN study_records r ON r.plan_id=p.id';
     }
 

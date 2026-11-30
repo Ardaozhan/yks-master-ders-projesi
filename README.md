@@ -13,6 +13,8 @@ YKS sınavına hazırlanırken günlük çalışma planımı takip etmeme yardı
 - Plan işlemleri ve ders seçimi için REST API.
 - Dinamik plan kartları ve istemci tarafında form doğrulaması.
 
+- Haftalık özet sayfası.
+
 ## Kullanılan teknolojiler
 
 PHP 8.2, PDO, MySQL veya MariaDB 10.4 (XAMPP), HTML, CSS ve JavaScript kullandım.
@@ -44,7 +46,6 @@ Misafirler ana sayfayı, kayıt ve giriş sayfalarını kullanır. Öğrenciler 
 
 ## Geliştirme devam ediyor
 
-- Haftalık özet
 - Konu ilerlemesi
 - Çalışma geçmişi
 - Profil

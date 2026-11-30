@@ -65,7 +65,7 @@ final class PlanController
     public function status(): void
     {
         $plan = $this->owned($this->id($_POST));
-        $note = array_key_exists('note', $_POST) ? input('note') : (string) ($plan['note'] ?? '');
+        $note = array_key_exists('note', $_POST) ? input('note') : (string) ($plan['record_note'] ?? '');
         $data = ['status' => input('status'), 'actual_minutes' => input('actual_minutes'), 'note' => $note];
         $errors = (new PlanValidator())->status($data);
         if ($errors) {

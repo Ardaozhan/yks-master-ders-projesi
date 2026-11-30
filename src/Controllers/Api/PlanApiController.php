@@ -54,7 +54,7 @@ final class PlanApiController
         if (!$plan || ($data = $this->body()) === null) {
             return;
         }
-        $data += ['status' => '', 'actual_minutes' => '', 'note' => $plan['note'] ?? ''];
+        $data += ['status' => '', 'actual_minutes' => '', 'note' => $plan['record_note'] ?? ''];
         foreach (['status', 'actual_minutes', 'note'] as $field) {
             if (!is_scalar($data[$field]) && $data[$field] !== null) {
                 $this->respond(422, null, 'Alanları kontrol edin.', [$field => 'Geçersiz alan değeri.']);
@@ -172,7 +172,8 @@ final class PlanApiController
             'topic' => ['id' => (int) $plan['topic_id'], 'name' => $plan['topic_name']],
             'target_minutes' => (int) $plan['target_minutes'], 'status' => $plan['status'],
             'actual_minutes' => $plan['actual_minutes'] === null ? null : (int) $plan['actual_minutes'],
-            'note' => $plan['note'], 'created_at' => $plan['created_at'], 'updated_at' => $plan['updated_at']];
+            'note' => $plan['note'], 'record_note' => $plan['record_note'],
+            'created_at' => $plan['created_at'], 'updated_at' => $plan['updated_at']];
     }
 
     private function respond(int $status, mixed $data, ?string $error = null, ?array $errors = null): void
