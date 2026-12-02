@@ -69,7 +69,7 @@ button, .button {
 button:hover, .button:hover { background: var(--primary-dark); color: #fff; }
 button:disabled { opacity: .6; cursor: wait; }
 nav button { margin: 0; }
-.error { color: var(--error); font-size: .9rem; }
+.error { display: block; color: var(--error); font-size: .9rem; }
 .notice { padding: 1rem; border-left: 4px solid var(--success); background: var(--surface); }
 /* Badges */
 .badge { display: inline-block; border: 1px solid var(--text); padding: .1rem .4rem; border-radius: 4px; }
@@ -79,6 +79,8 @@ nav button { margin: 0; }
 .secondary { background: #fff; color: var(--primary); }
 .danger { background: #fff; color: var(--error); border-color: var(--error); }
 .danger:hover { background: #fff; color: var(--error); text-decoration: underline; }
+.btn-danger, .btn-secondary { margin-top: .5rem; padding: .3rem .7rem; font-size: .875rem; }
+.btn-danger { border-color: #e3b5af; }
 .actions, .date-row { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
 .date-row input { width: auto; }
 .date-row label, .date-row button, .actions button, .actions .button { margin: 0; }
@@ -86,7 +88,11 @@ nav button { margin: 0; }
 header nav a[aria-current] { font-weight: bold; text-decoration-thickness: 3px; }
 .badge-done { background: var(--success); color: #fff; }
 .search { display: flex; align-items: end; gap: .5rem; }
+.search { flex-wrap: wrap; }
+.search label { margin-top: 0; }
+.search label select, .search label input { margin-top: .25rem; }
 .search button { margin: 0; }
+.search { margin-bottom: 1.5rem; }
 .catalog { display: grid; gap: 1rem; }
 .catalog section { background: var(--surface); padding: 1rem; border: 1px solid var(--border); border-radius: 4px; }
 /* Tables */
@@ -101,6 +107,7 @@ th { background: var(--surface); }
 
 /* Utilities */
 .menu-toggle { margin: 0; }
+.admin-form-actions { justify-content: flex-start; margin-top: 1rem; }
 header nav a[aria-current] { border-bottom: 2px solid currentColor; text-decoration: none; }
 .card-grid { display: grid; gap: 16px; }
 .card-grid .card { max-width: none; margin: 0; }
@@ -110,7 +117,7 @@ header nav a[aria-current] { border-bottom: 2px solid currentColor; text-decorat
 .stats span, .stats strong { display: block; }
 .stats span { color: var(--muted); font-size: .875rem; }
 .empty-state { text-align: center; margin: 16px 0; }
-form:not(.date-row) { max-width: 560px; }
+form:not(.date-row):not(.search) { max-width: 560px; }
 input:not([type=hidden]), select { min-height: 40px; }
 textarea { min-height: 80px; }
 .error:not(:empty)::before { content: '! '; font-weight: bold; }
@@ -122,16 +129,22 @@ th:not(:first-child), td:not(:first-child) { text-align: right; }
 .bar-track { display: inline-block; width: 120px; height: 12px; background: var(--surface); vertical-align: middle; }
 .bar-fill { display: block; height: 100%; background: var(--accent); }
 button, .button, a { transition: color 150ms, background-color 150ms; }
-@media (min-width: 760px) {
+@media (min-width: 769px) {
     .menu-toggle { display: none; }
+    header nav button { padding-left: 0; padding-right: 0; border-width: 0; }
     thead th { position: sticky; top: 0; }
     .actions { justify-content: flex-end; }
 }
 @media (min-width: 900px) { .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 759px) {
+@media (max-width: 768px) {
     .header nav.menu-collapsed { display: none; }
-    .menu-toggle:not([hidden]) { display: inline-block; float: right; }
-    .header nav { clear: both; }
+    .header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+    .menu-toggle:not([hidden]) { display: inline-block; }
+    .header nav { flex-basis: 100%; min-width: 0; }
+    .header nav:not(.menu-collapsed) { flex-direction: column; align-items: stretch; gap: 0; }
+    .header nav a, .header nav form, .header nav button { width: 100%; }
+    .header nav a, .header nav button { display: flex; align-items: center; min-height: 44px; padding: .6rem; }
+    .header nav button { text-align: left; }
     .stats { grid-template-columns: repeat(2, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) { button, .button, a { transition: none; } }

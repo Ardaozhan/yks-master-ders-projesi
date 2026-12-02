@@ -16,7 +16,7 @@
     <section>
         <h2>Dersler</h2>
         <?php if (!$subjects): ?>
-            <p>Sonuç bulunamadı. <a href="<?= e(url('/katalog?tur=' . $type)) ?>">Filtreyi temizle</a></p>
+            <div class="empty-state"><p>Sonuç bulunamadı.</p><a class="button" href="<?= e(url('/katalog?tur=' . $type)) ?>">Filtreyi temizle</a></div>
         <?php else: ?>
             <ul>
                 <?php foreach ($subjects as $subject): ?>
@@ -33,9 +33,9 @@
     <section>
         <h2>Konular</h2>
         <?php if (!$id): ?>
-            <p>Konuları görmek için bir ders seçin.</p>
+            <div class="empty-state"><p>Konuları görmek için bir ders seçin.</p></div>
         <?php elseif (!$topics): ?>
-            <p>Sonuç bulunamadı. <a href="<?= e(url('/katalog?tur=' . $type)) ?>">Filtreyi temizle</a></p>
+            <div class="empty-state"><p>Sonuç bulunamadı.</p><a class="button" href="<?= e(url('/katalog?tur=' . $type)) ?>">Filtreyi temizle</a></div>
         <?php else: ?>
             <ul>
                 <?php foreach ($topics as $topic): ?>

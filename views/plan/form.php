@@ -54,7 +54,7 @@ use App\Core\Csrf;
         <input id="target" type="number" name="target_minutes" min="5" max="600" required
             value="<?= e($old['target_minutes'] ?? ($plan['target_minutes'] ?? '')) ?>">
         <span class="error"><?= e($errors['target_minutes'] ?? '') ?></span>
-        <label for="note">Not</label>
+        <label for="note">Plan notu</label>
         <textarea id="note" name="note" maxlength="255"><?= e($old['note'] ?? ($plan['note'] ?? '')) ?></textarea>
         <span class="error"><?= e($errors['note'] ?? '') ?></span>
         <button type="submit">Kaydet</button>

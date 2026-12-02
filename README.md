@@ -27,6 +27,8 @@ YKS sınavına hazırlanırken günlük çalışma planımı takip etmeme yardı
 
 - Yönetici ders ve konu yönetimi.
 
+- Tablo, form ve sayfa düzenlemeleri.
+
 ## Kullanılan teknolojiler
 
 PHP 8.2, PDO, MySQL veya MariaDB 10.4 (XAMPP), HTML, CSS ve JavaScript kullandım.

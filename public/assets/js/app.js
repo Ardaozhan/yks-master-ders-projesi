@@ -21,10 +21,13 @@ const App = {
     form.querySelectorAll('input, select, textarea').forEach(input => {
       if (!input.name || input.type === 'hidden') return;
       let message = '';
+      if (input.name === 'full_name') input.value = input.value.trim();
       if (input.required && !input.value.trim()) message = 'Bu alan zorunludur.';
       else if (input.type === 'email' && input.validity.typeMismatch) message = 'Geçerli bir e-posta girin.';
       else if (input.name === 'password' && input.minLength === 8 && input.value && input.value.length < 8) {
         message = 'Parola en az 8 karakter olmalıdır.';
+      } else if (input.name === 'full_name' && ([...input.value.trim()].length < 2 || [...input.value.trim()].length > 100)) {
+        message = 'Ad soyad 2-100 karakter olmalıdır.';
       } else if (input.validity.rangeUnderflow || input.validity.rangeOverflow || input.validity.tooLong) {
         message = 'Geçerli bir değer girin.';
       }
@@ -111,6 +114,19 @@ const App = {
       menu.hidden = false;
       menu.setAttribute('aria-expanded', 'false');
       nav.classList.add('menu-collapsed');
+      const closeMenu = () => {
+        menu.setAttribute('aria-expanded', 'false');
+        nav.classList.add('menu-collapsed');
+      };
+      nav.addEventListener('click', event => {
+        if (event.target.closest('a')) closeMenu();
+      });
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
+          closeMenu();
+          menu.focus();
+        }
+      });
       menu.addEventListener('click', () => {
         const expanded = menu.getAttribute('aria-expanded') === 'true';
         menu.setAttribute('aria-expanded', String(!expanded));

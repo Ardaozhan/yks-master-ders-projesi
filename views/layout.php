@@ -22,9 +22,10 @@ $path = $base !== '' && str_starts_with($path, $base . '/') ? substr($path, strl
                 <button type="button" class="menu-toggle" aria-expanded="true" aria-controls="main-menu" hidden>Menü</button>
                 <nav id="main-menu" aria-label="Ana menü">
                     <?php if (Auth::user()): ?>
-                        <?php $links = Auth::hasRole('admin')
-                            ? ['/yonetim' => 'Yönetim', '/katalog' => 'Katalog']
-                            : ['/bugun' => 'Bugün', '/haftalik' => 'Haftalık Özet', '/ilerleme' => 'Konu İlerlemesi', '/gecmis' => 'Geçmiş', '/katalog' => 'Katalog', '/profil' => 'Profil']; ?>
+                        <?php $links = Auth::hasRole('student') ? [
+                            '/bugun' => 'Bugün', '/haftalik' => 'Haftalık Özet', '/ilerleme' => 'Konu İlerlemesi',
+                            '/gecmis' => 'Geçmiş', '/katalog' => 'Katalog', '/profil' => 'Profil',
+                        ] : ['/yonetim' => 'Yönetim', '/katalog' => 'Katalog']; ?>
                         <?php foreach ($links as $href => $label): ?>
                             <a href="<?= e(url($href)) ?>" <?= $path === $href
                                 || str_starts_with($path, $href . '/') ? 'aria-current="page"' : '' ?>>
@@ -36,8 +37,8 @@ $path = $base !== '' && str_starts_with($path, $base . '/') ? substr($path, strl
                             <button type="submit">Çıkış</button>
                         </form>
                     <?php else: ?>
-                        <a href="<?= e(url('/giris')) ?>">Giriş</a>
-                        <a href="<?= e(url('/kayit')) ?>">Kayıt</a>
+                        <a href="<?= e(url('/giris')) ?>" <?= $path === '/giris' ? 'aria-current="page"' : '' ?>>Giriş</a>
+                        <a href="<?= e(url('/kayit')) ?>" <?= $path === '/kayit' ? 'aria-current="page"' : '' ?>>Kayıt</a>
                     <?php endif; ?>
                 </nav>
             </div>

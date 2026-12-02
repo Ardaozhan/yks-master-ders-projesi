@@ -17,6 +17,8 @@ $base = '/yonetim?tur=' . rawurlencode($type) . '&q=' . rawurlencode($query);
                 <?= e($subject['name']) ?></a> <?php if (!$subject['is_active']): ?><span class="badge">Pasif</span>
                 <?php endif; ?></p>
         <?php endforeach; ?>
+        <?php if (!$subjects): ?><div class="empty-state"><p>Ders bulunamadı.</p>
+            <a class="button" href="#subject-new">İlk dersi ekle</a></div><?php endif; ?>
         <p>Sayfa <?= $page ?> / <?= $pages ?></p>
         <?php if ($page > 1): ?><a href="<?= e(url($base . '&sayfa=' . ($page - 1))) ?>">Önceki</a><?php endif; ?>
         <?php if ($page < $pages): ?><a href="<?= e(url($base . '&sayfa=' . ($page + 1))) ?>">Sonraki</a><?php endif; ?>
@@ -34,7 +36,9 @@ $base = '/yonetim?tur=' . rawurlencode($type) . '&q=' . rawurlencode($query);
                     <?php require __DIR__ . '/toggle.php'; ?>
                 </div>
             <?php endforeach; ?>
+            <?php if (!$topics): ?><div class="empty-state"><p>Bu derste henüz konu yok.</p>
+                <a class="button" href="#topic-new">İlk konuyu ekle</a></div><?php endif; ?>
             <?php $item = null; $kind = 'topic'; require __DIR__ . '/form.php'; ?>
-        <?php endif; ?>
+        <?php else: ?><div class="empty-state"><p>Konu yönetimi için bir ders seçin.</p></div><?php endif; ?>
     </section>
 </div>
