@@ -19,8 +19,8 @@ spl_autoload_register(function (string $class): void {
 });
 fwrite(STDERR, "Password (stdin): ");
 $password = rtrim((string) fgets(STDIN), "\r\n");
-if (strlen($password) < 8) {
-    fwrite(STDERR, "Password must contain at least 8 bytes.\n");
+if ($passwordErrors = (new App\Core\Validator())->password($password)) {
+    fwrite(STDERR, $passwordErrors['password'] . "\n");
     exit(1);
 }
 try {

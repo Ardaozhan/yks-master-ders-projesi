@@ -10,6 +10,7 @@ use App\Controllers\PlanController;
 use App\Controllers\SummaryController;
 use App\Controllers\ProgressController;
 use App\Controllers\HistoryController;
+use App\Controllers\ProfileController;
 use App\Controllers\Api\PlanApiController;
 
 $router->add('GET', '/', [HomeController::class, 'index']);
@@ -29,6 +30,8 @@ $router->add('GET', '/ilerleme', [ProgressController::class, 'index'], ['auth', 
 $router->add('POST', '/ilerleme', [ProgressController::class, 'store'], ['auth', 'role:student', 'csrf']);
 $router->add('GET', '/gecmis', [HistoryController::class, 'index'], ['auth', 'role:student']);
 $router->add('GET', '/gecmis/detay', [HistoryController::class, 'detail'], ['auth', 'role:student']);
+$router->add('GET', '/profil', [ProfileController::class, 'index'], ['auth', 'role:student']);
+$router->add('POST', '/profil', [ProfileController::class, 'store'], ['auth', 'role:student', 'csrf']);
 $router->add('GET', '/bugun', [PlanController::class, 'today'], ['auth', 'role:student']);
 $router->add('GET', '/plan/yeni', [PlanController::class, 'create'], ['auth', 'role:student']);
 $router->add('GET', '/plan/duzenle', [PlanController::class, 'edit'], ['auth', 'role:student']);

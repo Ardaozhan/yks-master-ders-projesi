@@ -16,6 +16,19 @@ final class UserRepository
         return $stmt->fetch() ?: null;
     }
 
+    /** Update a student's profile and optional password. */
+    public function updateProfile(int $id, array $data, ?string $hash): void
+    {
+        $sql = 'UPDATE users SET full_name=?, student_type=?, updated_at=CURRENT_TIMESTAMP';
+        $params = [$data['full_name'], $data['student_type']];
+        if ($hash !== null) {
+            $sql .= ', password_hash=?';
+            $params[] = $hash;
+        }
+        $params[] = $id;
+        Database::connection()->prepare($sql . ' WHERE id=?')->execute($params);
+    }
+
     /** Find a user by email. */
     public function findByEmail(string $email): ?array
     {

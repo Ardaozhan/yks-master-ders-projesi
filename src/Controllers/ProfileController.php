@@ -1,0 +1,46 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Controllers;
+
+use App\Core\{Auth, Session, Validator, View};
+use App\Repositories\UserRepository;
+
+final class ProfileController
+{
+    /** Display the current student's profile. */
+    public function index(): void
+    {
+        $user = (new UserRepository())->find((int) Auth::user()['id']);
+        $old = Session::pull('profile_old', []);
+        $errors = Session::pull('profile_errors', []);
+        View::render('profile/index', compact('user', 'old', 'errors'));
+    }
+
+    /** Validate and save the current student's profile. */
+    public function store(): void
+    {
+        $repo = new UserRepository();
+        $user = $repo->find((int) Auth::user()['id']);
+        $data = ['full_name' => input('full_name'), 'student_type' => input('student_type')];
+        $password = rawInput('password');
+        $current = rawInput('current_password');
+        $errors = (new Validator())->profile($data, $password);
+        if (($password !== '' || $current !== '') && !Auth::verify($current, $user['password_hash'])) {
+            $errors['current_password'] = 'Mevcut parola hatalı.';
+        }
+        if ($current !== '' && $password === '') {
+            $errors['password'] = 'Yeni parola girin.';
+        }
+        if ($errors) {
+            Session::flash('profile_errors', $errors);
+            Session::flash('profile_old', $data);
+            redirect('/profil');
+        }
+        $repo->updateProfile((int) $user['id'], $data, $password !== '' ? Auth::hash($password) : null);
+        $_SESSION['user']['full_name'] = $data['full_name'];
+        Session::flash('message', 'Profil güncellendi.');
+        redirect('/profil');
+    }
+}
