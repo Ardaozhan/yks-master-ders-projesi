@@ -9,6 +9,19 @@ use Throwable;
 
 final class PlanRepository
 {
+    /** Summarize plans already filtered by owner and date. */
+    public static function dailyTotals(array $plans): array
+    {
+        $totals = ['plans' => 0, 'completed' => 0, 'target' => 0, 'actual' => 0];
+        foreach ($plans as $plan) {
+            $totals['plans']++;
+            $totals['completed'] += (int) ($plan['status'] === 'completed');
+            $totals['target'] += (int) $plan['target_minutes'];
+            $totals['actual'] += (int) ($plan['actual_minutes'] ?? 0);
+        }
+        return $totals;
+    }
+
     /** Find plans owned by a student within a date range. */
     public function forRange(int $userId, string $start, string $end): array
     {

@@ -14,14 +14,21 @@ $labels = ['planned' => 'Planlandı', 'in_progress' => 'Devam ediyor', 'complete
     <a href="<?= e(url('/bugun?tarih=' . $day->modify('+1 day')->format('Y-m-d'))) ?>">Sonraki gün</a>
 </div>
 <p><a class="button" href="<?= e(url('/plan/yeni?tarih=' . $date)) ?>">Yeni plan ekle</a></p>
+<section class="stats" data-daily-stats data-date="<?= e($date) ?>" aria-label="Günlük özet">
+    <div><span>Plan</span><strong data-stat="plans"><?= e($totals['plans']) ?></strong></div>
+    <div><span>Tamamlanan</span><strong data-stat="completed"><?= e($totals['completed']) ?></strong></div>
+    <div><span>Toplam hedef</span><strong data-stat="target"><?= e(Duration::formatMinutes($totals['target'])) ?></strong></div>
+    <div><span>Toplam gerçekleşen</span><strong data-stat="actual"><?= e(Duration::formatMinutes($totals['actual'])) ?></strong></div>
+</section>
 <?php if (!$plans): ?>
-    <p>Bu gün için plan yok. <a href="<?= e(url('/plan/yeni?tarih=' . $date)) ?>">İlk planını ekle</a></p>
+    <div class="empty-state"><p>Bu gün için plan yok.</p><a class="button" href="<?= e(url('/plan/yeni?tarih=' . $date)) ?>">İlk planını ekle</a></div>
 <?php endif; ?>
+<div class="card-grid">
 <?php foreach ($plans as $plan): ?>
     <?php $current = (int) ($old['id'] ?? 0) === (int) $plan['id']; ?>
     <article class="card" data-plan-id="<?= e($plan['id']) ?>">
         <h2><?= e($plan['subject_name']) ?> — <?= e($plan['topic_name']) ?></h2>
-        <p><?= e($plan['exam_type']) ?> · Hedef: <?= e(Duration::formatMinutes((int) $plan['target_minutes'])) ?> ·
+        <p class="meta"><?= e($plan['exam_type']) ?> · Hedef: <?= e(Duration::formatMinutes((int) $plan['target_minutes'])) ?> ·
             Gerçekleşen: <span data-actual><?= $plan['actual_minutes'] !== null
                 ? e(Duration::formatMinutes((int) $plan['actual_minutes'])) : '—' ?></span></p>
         <p>Durum: <span data-badge class="badge badge-<?= e($plan['status']) ?>"><?= e($labels[$plan['status']]) ?></span></p>
@@ -68,3 +75,4 @@ $labels = ['planned' => 'Planlandı', 'in_progress' => 'Devam ediyor', 'complete
         </details>
     </article>
 <?php endforeach; ?>
+</div>

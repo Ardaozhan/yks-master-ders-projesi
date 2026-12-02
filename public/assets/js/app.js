@@ -78,11 +78,30 @@ const App = {
         [Math.floor(minutes / 60) ? `${Math.floor(minutes / 60)} sa` : '', minutes % 60 ? `${minutes % 60} dk` : '']
           .filter(Boolean).join(' ');
       message.textContent = 'Çalışma durumu güncellendi.';
+      await this.refreshStats();
     } catch (error) {
       Object.entries(error.errors || {}).forEach(([name, text]) => {
         if (form.elements[name]) this.error(form.elements[name], text);
       });
       message.textContent = error.errors ? 'Alanları kontrol edin.' : this.message;
+    }
+  },
+  async refreshStats() {
+    const strip = document.querySelector('[data-daily-stats]');
+    if (!strip) return;
+    try {
+      const plans = await this.request(`/api/plans?tarih=${encodeURIComponent(strip.dataset.date)}`);
+      const totals = plans.reduce((sum, plan) => ({
+        plans: sum.plans + 1, completed: sum.completed + (plan.status === 'completed' ? 1 : 0),
+        target: sum.target + Number(plan.target_minutes), actual: sum.actual + Number(plan.actual_minutes || 0),
+      }), { plans: 0, completed: 0, target: 0, actual: 0 });
+      const duration = minutes => minutes ? [Math.floor(minutes / 60) ? `${Math.floor(minutes / 60)} sa` : '',
+        minutes % 60 ? `${minutes % 60} dk` : ''].filter(Boolean).join(' ') : '0 dk';
+      Object.entries(totals).forEach(([key, value]) => {
+        strip.querySelector(`[data-stat="${key}"]`).textContent = ['target', 'actual'].includes(key) ? duration(value) : value;
+      });
+    } catch {
+      strip.setAttribute('aria-label', 'Günlük özet güncellenemedi; sayfayı yenileyin');
     }
   },
   init() {
@@ -114,6 +133,7 @@ const App = {
           notice.setAttribute('aria-live', 'polite');
           notice.textContent = 'Plan silindi.';
           card.replaceWith(notice);
+          await this.refreshStats();
         } catch { card.querySelector('[data-message]').textContent = this.message; }
       });
     });

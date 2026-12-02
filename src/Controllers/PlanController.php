@@ -20,9 +20,10 @@ final class PlanController
         }
         $day = new DateTimeImmutable($date);
         $plans = (new PlanRepository())->forDate($this->userId(), $date);
+        $totals = PlanRepository::dailyTotals($plans);
         $errors = Session::pull('status_errors', []);
         $old = Session::pull('status_old', []);
-        View::render('plan/today', compact('date', 'day', 'plans', 'errors', 'old'));
+        View::render('plan/today', compact('date', 'day', 'plans', 'totals', 'errors', 'old'));
     }
 
     /** Display the new plan form. */
