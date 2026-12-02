@@ -25,6 +25,8 @@ YKS sınavına hazırlanırken günlük çalışma planımı takip etmeme yardı
 
 - Bugün sayfasında özet şeridi.
 
+- Yönetici ders ve konu yönetimi.
+
 ## Kullanılan teknolojiler
 
 PHP 8.2, PDO, MySQL veya MariaDB 10.4 (XAMPP), HTML, CSS ve JavaScript kullandım.
@@ -56,5 +58,4 @@ Misafirler ana sayfayı, kayıt ve giriş sayfalarını kullanır. Öğrenciler 
 
 ## Geliştirme devam ediyor
 
-- Yönetici paneli
 - Testler
