@@ -25,6 +25,8 @@ POST ve PUT gövdesi örneği:
 
 PATCH gövdesi örneği: `{"status":"completed","actual_minutes":45,"note":"Tamamlandı"}`. Durum değerleri `planned`, `in_progress` ve `completed`; tamamlanan çalışma için süre zorunludur.
 
+POST ve PUT içindeki `note` plan notudur; PATCH içindeki `note` çalışma notudur. Yanıtta `note` plan notunu, `record_note` çalışma notunu içerir. Durum `planned` olduğunda çalışma kaydı ve notu kaldırılır.
+
 Plan yanıtındaki `data` örneği:
 
 ```json
@@ -35,4 +37,70 @@ Oturum çerezi ve belirteci aldıktan sonra örnek istek:
 
 ```bash
 curl -X POST http://localhost:8000/api/plans -b "PHPSESSID=OTURUM" -H "Content-Type: application/json" -H "X-CSRF-Token: BELIRTEC" -d '{"date":"2026-11-22","type":"TYT","subject_id":1,"topic_id":1,"target_minutes":60,"note":"Tekrar"}'
+```
+
+## İstek ve yanıt örnekleri
+
+Örneklerde oturum çerezimi ve değişiklik isteklerinde güvenlik belirtecimi kullanıyorum. Kimlikler örnektir.
+
+### Günlük planları listeleme
+```bash
+curl -b "PHPSESSID=OTURUM" "http://localhost:8000/api/plans?tarih=2026-11-22"
+```
+```json
+{"status":"ok","data":[],"error":null,"errors":null}
+```
+
+### Bir planı görme
+```bash
+curl -b "PHPSESSID=OTURUM" http://localhost:8000/api/plans/1
+```
+```json
+{"status":"ok","data":{"id":1,"date":"2026-11-22","exam_type":"TYT","subject":{"id":1,"name":"Matematik"},"topic":{"id":1,"name":"Konu"},"target_minutes":60,"status":"planned","actual_minutes":null,"note":"Tekrar","created_at":"2026-11-22 12:00:00","updated_at":"2026-11-22 12:00:00"},"error":null,"errors":null}
+```
+
+### Plan oluşturma
+```bash
+curl -X POST http://localhost:8000/api/plans -b "PHPSESSID=OTURUM" -H "Content-Type: application/json" -H "X-CSRF-Token: BELIRTEC" -d '{"date":"2026-11-22","type":"TYT","subject_id":1,"topic_id":1,"target_minutes":60,"note":"Tekrar"}'
+```
+```json
+{"status":"ok","data":{"id":1,"date":"2026-11-22","exam_type":"TYT","subject":{"id":1,"name":"Matematik"},"topic":{"id":1,"name":"Konu"},"target_minutes":60,"status":"planned","actual_minutes":null,"note":"Tekrar","created_at":"2026-11-22 12:00:00","updated_at":"2026-11-22 12:00:00"},"error":null,"errors":null}
+```
+
+### Planı güncelleme
+```bash
+curl -X PUT http://localhost:8000/api/plans/1 -b "PHPSESSID=OTURUM" -H "Content-Type: application/json" -H "X-CSRF-Token: BELIRTEC" -d '{"date":"2026-11-22","type":"TYT","subject_id":1,"topic_id":1,"target_minutes":60,"note":"Tekrar"}'
+```
+```json
+{"status":"ok","data":{"id":1,"date":"2026-11-22","exam_type":"TYT","subject":{"id":1,"name":"Matematik"},"topic":{"id":1,"name":"Konu"},"target_minutes":60,"status":"planned","actual_minutes":null,"note":"Tekrar","created_at":"2026-11-22 12:00:00","updated_at":"2026-11-22 12:00:00"},"error":null,"errors":null}
+```
+
+### Durumu güncelleme
+```bash
+curl -X PATCH http://localhost:8000/api/plans/1/status -b "PHPSESSID=OTURUM" -H "Content-Type: application/json" -H "X-CSRF-Token: BELIRTEC" -d '{"status":"completed","actual_minutes":45,"note":"Tamamlandı"}'
+```
+```json
+{"status":"ok","data":{"id":1,"date":"2026-11-22","exam_type":"TYT","subject":{"id":1,"name":"Matematik"},"topic":{"id":1,"name":"Konu"},"target_minutes":60,"status":"completed","actual_minutes":45,"note":"Tekrar","record_note":"Tamamlandı","created_at":"2026-11-22 12:00:00","updated_at":"2026-11-22 12:00:00"},"error":null,"errors":null}
+```
+
+### Planı silme
+```bash
+curl -i -X DELETE http://localhost:8000/api/plans/1 -b "PHPSESSID=OTURUM" -H "X-CSRF-Token: BELIRTEC"
+```
+Başarılı silmede 204 döner ve yanıt gövdesi boştur; JSON gönderilmez.
+
+### Dersleri listeleme
+```bash
+curl -b "PHPSESSID=OTURUM" "http://localhost:8000/api/subjects?tur=TYT"
+```
+```json
+{"status":"ok","data":[],"error":null,"errors":null}
+```
+
+### Konuları listeleme
+```bash
+curl -b "PHPSESSID=OTURUM" "http://localhost:8000/api/konular?ders=1"
+```
+```json
+{"status":"ok","data":[],"error":null,"errors":null}
 ```
