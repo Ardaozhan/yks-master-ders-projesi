@@ -108,6 +108,11 @@ th { background: var(--surface); }
 /* Utilities */
 .menu-toggle { margin: 0; }
 .admin-form-actions { justify-content: flex-start; margin-top: 1rem; }
+.search:has(.admin-filter-field) { gap: 1rem; }
+.admin-filter-field label { margin: 0 0 .25rem; }
+.catalog a[aria-current="true"] { font-weight: bold; border-bottom: 2px solid currentColor; text-decoration: none; }
+.admin-subject-actions { border: 1px solid var(--border); border-radius: 4px; padding: 1rem; margin-bottom: 1rem; }
+.admin-subject-actions h3 { margin: 0 0 .5rem; font-size: 1rem; }
 header nav a[aria-current] { border-bottom: 2px solid currentColor; text-decoration: none; }
 .card-grid { display: grid; gap: 16px; }
 .card-grid .card { max-width: none; margin: 0; }
@@ -125,6 +130,8 @@ textarea { min-height: 80px; }
 .table-wrap { overflow-x: auto; }
 tbody tr:nth-child(even) { background: var(--surface); }
 th:not(:first-child), td:not(:first-child) { text-align: right; }
+.weekly-plans-table th:nth-child(2), .weekly-plans-table td:nth-child(2),
+.weekly-plans-table th:nth-child(4), .weekly-plans-table td:nth-child(4) { text-align: left; }
 .subject-bar { min-width: 200px; }
 .bar-track { display: inline-block; width: 120px; height: 12px; background: var(--surface); vertical-align: middle; }
 .bar-fill { display: block; height: 100%; background: var(--accent); }

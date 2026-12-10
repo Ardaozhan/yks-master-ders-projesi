@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Core\{Auth, View, Week};
-use App\Repositories\SummaryRepository;
+use App\Repositories\{PlanRepository, SummaryRepository};
 use InvalidArgumentException;
 
 final class SummaryController
@@ -26,6 +26,7 @@ final class SummaryController
         $totals = $repo->totals($userId, $first, $last);
         $subjects = $repo->bySubject($userId, $first, $last);
         $completed = $repo->completed($userId, $first, $last);
-        View::render('summary/index', compact('start', 'end', 'totals', 'subjects', 'completed'));
+        $plans = (new PlanRepository())->forRange($userId, $first, $last);
+        View::render('summary/index', compact('start', 'end', 'totals', 'subjects', 'completed', 'plans'));
     }
 }

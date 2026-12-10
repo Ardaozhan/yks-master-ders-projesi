@@ -29,6 +29,8 @@ YKS sınavına hazırlanırken günlük çalışma planımı takip etmeme yardı
 
 - Tablo, form ve sayfa düzenlemeleri.
 
+- Demo veri betiği.
+
 ## Kullanılan teknolojiler
 
 PHP 8.2, PDO, MySQL veya MariaDB 10.4 (XAMPP), HTML, CSS ve JavaScript kullandım.

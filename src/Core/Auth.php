@@ -35,13 +35,13 @@ final class Auth
     {
         session_regenerate_id(true);
         $_SESSION['user'] = ['id' => $user['id'], 'full_name' => $user['full_name'], 'role' => $user['role']];
-        unset($_SESSION['attempts'], $_SESSION['locked_until']);
+        unset($_SESSION['attempts'], $_SESSION['locked_until'], $_SESSION['_csrf']);
     }
 
     /** End the authenticated session. */
     public static function logout(): void
     {
-        unset($_SESSION['user']);
+        $_SESSION = [];
         session_regenerate_id(true);
     }
 }

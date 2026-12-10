@@ -5,7 +5,7 @@ $fieldErrors = $form === $key ? $errors : [];
 $action = $kind === 'subject' ? '/yonetim/ders' : '/yonetim/konu';
 $action .= $item ? '/guncelle' : '';
 ?>
-<details id="<?= e($key) ?>" <?= $form === $key || (!$item && ($kind === 'subject' ? !$subjects : !$topics)) ? 'open' : '' ?>><summary><?= $item ? 'Düzenle' : ($kind === 'subject'
+<details id="<?= e($key) ?>" <?= $form === $key || (!$item && ($kind === 'subject' ? !$subjects : !$topics)) ? 'open' : '' ?>><summary><?= $item ? ($kind === 'subject' ? 'Dersi düzenle' : 'Konuyu düzenle') : ($kind === 'subject'
     ? 'Ders ekle' : 'Konu ekle') ?></summary>
     <form method="post" action="<?= e(url($action)) ?>">
         <input type="hidden" name="_csrf" value="<?= e($token) ?>">

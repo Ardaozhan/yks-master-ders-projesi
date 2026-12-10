@@ -45,7 +45,12 @@ try {
             echo json_encode(['status' => 'error', 'data' => null, 'error' => 'İstek bulunamadı.', 'errors' => null]);
             exit;
         }
-        View::render('errors/404', [], 404);
+        if ($allowed) {
+            header('Allow: ' . implode(', ', $allowed));
+            View::render('errors/405', [], 405);
+        } else {
+            View::render('errors/404', [], 404);
+        }
         exit;
     }
     (new Middleware())->handle($route['middleware'], $_SERVER['REQUEST_URI'], $config['base_path']);

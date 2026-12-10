@@ -3,7 +3,7 @@
     <input type="hidden" name="type" value="<?= e($kind) ?>">
     <input type="hidden" name="id" value="<?= e((string) $item['id']) ?>">
     <button class="btn <?= $item['is_active'] ? 'btn-danger danger' : 'btn-secondary secondary' ?>">
-        <?= $item['is_active'] ? 'Pasifleştir' : 'Aktifleştir' ?>
+        <?= $kind === 'subject' ? 'Dersi' : 'Konuyu' ?> <?= $item['is_active'] ? 'pasifleştir' : 'aktifleştir' ?>
     </button>
     <?php if ($item['is_active']): ?><small>Geçmiş planlar korunur</small><?php endif; ?>
 </form>
