@@ -1,16 +1,16 @@
 <?php declare(strict_types=1); ?>
-<h1>Katalog</h1>
-<nav class="tabs" aria-label="Sınav türü">
+<div class="page-heading"><h1>Katalog</h1></div>
+<nav class="tabs segments" aria-label="Sınav türü">
     <a <?= $type === 'TYT' ? 'aria-current="page"' : '' ?> href="<?= e(url('/katalog?tur=TYT')) ?>">TYT</a>
     <a <?= $type === 'AYT' ? 'aria-current="page"' : '' ?> href="<?= e(url('/katalog?tur=AYT')) ?>">AYT</a>
 </nav>
-<form method="get" action="<?= e(url('/katalog')) ?>">
+<form method="get" action="<?= e(url('/katalog')) ?>" class="toolbar">
     <input type="hidden" name="tur" value="<?= e($type) ?>">
+    <div class="field">
     <label for="q">Ders veya konu ara</label>
-    <div class="search">
         <input id="q" name="q" value="<?= e($q) ?>">
-        <button>Ara</button>
     </div>
+    <button>Ara</button>
 </form>
 <div class="catalog">
     <section>
@@ -18,7 +18,7 @@
         <?php if (!$subjects): ?>
             <div class="empty-state"><p>Sonuç bulunamadı.</p><a class="button" href="<?= e(url('/katalog?tur=' . $type)) ?>">Filtreyi temizle</a></div>
         <?php else: ?>
-            <ul>
+            <ul class="subject-list">
                 <?php foreach ($subjects as $subject): ?>
                     <li>
                         <a <?= $id === (int) $subject['id'] ? 'aria-current="page"' : '' ?>

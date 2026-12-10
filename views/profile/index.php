@@ -2,8 +2,8 @@
 declare(strict_types=1);
 use App\Core\Csrf;
 ?>
+<div class="page-heading"><h1>Profil</h1></div>
 <section class="card">
-    <h1>Profil</h1>
     <form method="post" action="<?= e(url('/profil')) ?>">
         <input type="hidden" name="_csrf" value="<?= e(Csrf::token()) ?>">
         <label for="full_name">Ad soyad</label>

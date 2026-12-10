@@ -4,14 +4,17 @@ use App\Core\Duration;
 $labels = ['planned' => 'Planlandı', 'in_progress' => 'Devam ediyor', 'completed' => 'Tamamlandı'];
 $active = array_filter($filters, fn ($value) => $value !== '');
 ?>
-<h1>Geçmiş</h1>
-<form method="get" action="<?= e(url('/gecmis')) ?>">
+<div class="page-heading"><h1>Geçmiş</h1></div>
+<form method="get" action="<?= e(url('/gecmis')) ?>" class="toolbar history-filters">
+    <div class="field">
     <label for="start">Başlangıç</label>
     <input id="start" type="date" name="baslangic" value="<?= e($filters['baslangic']) ?>">
     <span class="error"><?= e($errors['baslangic'] ?? '') ?></span>
+    </div><div class="field">
     <label for="end">Bitiş</label>
     <input id="end" type="date" name="bitis" value="<?= e($filters['bitis']) ?>">
     <span class="error"><?= e($errors['bitis'] ?? '') ?></span>
+    </div><div class="field">
     <label for="subject">Ders</label>
     <select id="subject" name="ders">
         <option value="">Tüm dersler</option>
@@ -22,6 +25,7 @@ $active = array_filter($filters, fn ($value) => $value !== '');
             </option>
         <?php endforeach; ?>
     </select>
+    </div><div class="field">
     <label for="topic">Konu</label>
     <select id="topic" name="konu">
         <option value="">Tüm konular</option>
@@ -31,6 +35,7 @@ $active = array_filter($filters, fn ($value) => $value !== '');
             </option>
         <?php endforeach; ?>
     </select>
+    </div>
     <button type="submit">Filtrele</button>
 </form>
 <?php if ($active): ?>
@@ -42,20 +47,20 @@ $active = array_filter($filters, fn ($value) => $value !== '');
 <?php elseif (!$plans): ?>
     <div class="empty-state"><p>Bu filtrelerle sonuç bulunamadı.</p><a class="button" href="<?= e(url('/gecmis')) ?>">Filtreleri temizle</a></div>
 <?php endif; ?>
-<div class="card-grid">
+<?php if ($plans): ?><div class="history-list"><table>
+<thead><tr><th>Tarih</th><th>Sınav · Ders</th><th>Konu</th><th>Durum</th><th>Hedef</th><th>Gerçekleşen</th></tr></thead><tbody>
 <?php foreach ($plans as $plan): ?>
-    <article class="card">
-        <h2><a href="<?= e(url('/gecmis/detay?id=' . $plan['id'])) ?>"><?= e($plan['topic_name']) ?></a></h2>
-        <p><?= e(date('d.m.Y', strtotime($plan['plan_date']))) ?> ·
-            <?= e($plan['exam_type'] . ' — ' . $plan['subject_name']) ?></p>
-        <p>Durum: <span class="badge badge-<?= e($plan['status']) ?>"><?= e($labels[$plan['status']]) ?></span></p>
-        <p>Hedef: <?= e(Duration::formatMinutes((int) $plan['target_minutes'])) ?> · Gerçekleşen:
-            <?= $plan['actual_minutes'] !== null
-                ? e(Duration::formatMinutes((int) $plan['actual_minutes'])) : '—' ?></p>
-    </article>
+    <tr>
+        <td class="history-date"><?= e(date('d.m.Y', strtotime($plan['plan_date']))) ?></td>
+        <td class="history-subject" title="<?= e($plan['exam_type'] . ' · ' . $plan['subject_name']) ?>"><?= e($plan['exam_type'] . ' · ' . $plan['subject_name']) ?></td>
+        <td class="history-topic"><a href="<?= e(url('/gecmis/detay?id=' . $plan['id'])) ?>"><?= e($plan['topic_name']) ?></a></td>
+        <td class="history-status"><span class="badge badge-<?= e($plan['status']) ?>"><?= e($labels[$plan['status']]) ?></span></td>
+        <td class="history-target"><?= e(Duration::formatMinutes((int) $plan['target_minutes'])) ?></td>
+        <td class="history-actual"><?= $plan['actual_minutes'] !== null ? e(Duration::formatMinutes((int) $plan['actual_minutes'])) : '—' ?></td>
+    </tr>
 <?php endforeach; ?>
-</div>
-<nav aria-label="Sayfalama">
+</tbody></table></div><?php endif; ?>
+<nav class="segments" aria-label="Sayfalama">
     <?php if ($page > 1): ?>
         <a href="<?= e(url('/gecmis?' . http_build_query($filters + ['sayfa' => $page - 1]))) ?>">Önceki</a>
     <?php endif; ?>

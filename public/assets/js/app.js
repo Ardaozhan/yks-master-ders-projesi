@@ -12,7 +12,7 @@ const App = {
     return body?.data;
   },
   error(input, message) {
-    const id = input.getAttribute('aria-describedby');
+    const id = input.getAttribute('aria-describedby') || input.closest('fieldset')?.getAttribute('aria-describedby');
     const element = (id && document.getElementById(id)) || input.nextElementSibling;
     if (element?.classList.contains('error')) element.textContent = message;
   },
@@ -20,6 +20,14 @@ const App = {
     let valid = true;
     form.querySelectorAll('input, select, textarea').forEach(input => {
       if (!input.name || input.type === 'hidden') return;
+      if (input.type === 'radio') {
+        const group = form.querySelectorAll(`input[type="radio"][name="${input.name}"]`);
+        if (group[0] !== input) return;
+        const message = input.required && ![...group].some(option => option.checked) ? 'Bu alan zorunludur.' : '';
+        this.error(input, message);
+        if (message) valid = false;
+        return;
+      }
       let message = '';
       if (input.name === 'full_name') input.value = input.value.trim();
       if (input.required && !input.value.trim()) message = 'Bu alan zorunludur.';
@@ -81,6 +89,9 @@ const App = {
         [Math.floor(minutes / 60) ? `${Math.floor(minutes / 60)} sa` : '', minutes % 60 ? `${minutes % 60} dk` : '']
           .filter(Boolean).join(' ');
       message.textContent = 'Çalışma durumu güncellendi.';
+      card.classList.remove('state-changed');
+      void card.offsetWidth;
+      card.classList.add('state-changed');
       await this.refreshStats();
     } catch (error) {
       Object.entries(error.errors || {}).forEach(([name, text]) => {
@@ -110,13 +121,53 @@ const App = {
   init() {
     const menu = document.querySelector('.menu-toggle');
     const nav = document.getElementById('main-menu');
+    const motion = window.matchMedia('(prefers-reduced-motion: no-preference)');
+    if (motion.matches) {
+      document.documentElement.classList.add('motion-ready');
+      document.querySelectorAll('.stats strong').forEach(element => {
+        const finalText = element.textContent;
+        const numbers = [...finalText.matchAll(/\d+/g)].map(match => Number(match[0]));
+        if (!numbers.length || !numbers.some(Boolean)) return;
+        const start = performance.now();
+        const tick = now => {
+          const fraction = Math.min((now - start) / 500, 1);
+          const eased = 1 - (1 - fraction) ** 3;
+          let index = 0;
+          element.textContent = finalText.replace(/\d+/g, () => String(Math.round(numbers[index++] * eased)));
+          if (fraction < 1) requestAnimationFrame(tick);
+          else element.textContent = finalText;
+        };
+        requestAnimationFrame(tick);
+      });
+    }
     if (menu && nav) {
+      const indicator = document.createElement('span');
+      indicator.className = 'nav-indicator';
+      indicator.setAttribute('aria-hidden', 'true');
+      nav.append(indicator);
+      const active = nav.querySelector('a[aria-current]');
+      const moveIndicator = link => {
+        if (!link || window.innerWidth <= 768) { indicator.hidden = true; return; }
+        indicator.hidden = false;
+        indicator.style.width = `${link.offsetWidth}px`;
+        indicator.style.transform = `translateX(${link.offsetLeft}px)`;
+      };
+      nav.addEventListener('pointerover', event => { const link = event.target.closest('a'); if (link) moveIndicator(link); });
+      nav.addEventListener('pointerleave', () => moveIndicator(active));
+      nav.addEventListener('focusin', event => { const link = event.target.closest('a'); if (link) moveIndicator(link); });
+      nav.addEventListener('focusout', () => moveIndicator(active));
+      window.addEventListener('resize', () => moveIndicator(active));
+      moveIndicator(active);
       menu.hidden = false;
       menu.setAttribute('aria-expanded', 'false');
       nav.classList.add('menu-collapsed');
+      const syncMenu = expanded => { nav.inert = window.innerWidth <= 768 && !expanded; };
+      syncMenu(false);
+      window.addEventListener('resize', () => syncMenu(menu.getAttribute('aria-expanded') === 'true'));
       const closeMenu = () => {
         menu.setAttribute('aria-expanded', 'false');
         nav.classList.add('menu-collapsed');
+        syncMenu(false);
       };
       nav.addEventListener('click', event => {
         if (event.target.closest('a')) closeMenu();
@@ -131,14 +182,45 @@ const App = {
         const expanded = menu.getAttribute('aria-expanded') === 'true';
         menu.setAttribute('aria-expanded', String(!expanded));
         nav.classList.toggle('menu-collapsed', expanded);
+        syncMenu(!expanded);
       });
     }
     this.selects();
+    document.querySelectorAll('.password-toggle').forEach(toggle => {
+      const input = document.getElementById(toggle.getAttribute('aria-controls'));
+      if (!input) return;
+      toggle.hidden = false;
+      toggle.addEventListener('click', () => {
+        const showing = input.type === 'password';
+        input.type = showing ? 'text' : 'password';
+        toggle.setAttribute('aria-pressed', String(showing));
+        toggle.textContent = showing ? 'Gizle' : 'Göster';
+      });
+    });
+    const passwordHint = document.getElementById('password-hint');
+    if (passwordHint) {
+      const password = document.getElementById('password');
+      const updateHint = () => passwordHint.classList.toggle('is-valid', [...password.value].length >= 8);
+      password.addEventListener('input', updateHint);
+      updateHint();
+    }
+    window.addEventListener('pageshow', () => {
+      document.querySelectorAll('[data-auth-form] button[type="submit"]').forEach(button => {
+        button.disabled = false;
+        if (button.dataset.originalText) button.textContent = button.dataset.originalText;
+      });
+    });
     document.querySelectorAll('form[method="post"]').forEach(form => {
       form.noValidate = true;
       form.addEventListener('submit', async event => {
         if (event.defaultPrevented) return;
         if (!this.validate(form)) { event.preventDefault(); return; }
+        if (form.hasAttribute('data-auth-form')) {
+          const submit = form.querySelector('button[type="submit"]');
+          submit.dataset.originalText = submit.textContent;
+          submit.textContent = form.dataset.pending;
+          submit.disabled = true;
+        }
         const card = form.closest('[data-plan-id]');
         if (!card || (!form.hasAttribute('data-status-form') && !form.hasAttribute('data-delete-plan'))) return;
         event.preventDefault();

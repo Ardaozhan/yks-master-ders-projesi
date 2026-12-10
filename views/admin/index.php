@@ -4,7 +4,7 @@ use App\Core\Csrf;
 $token = Csrf::token();
 $base = '/yonetim?tur=' . rawurlencode($type) . '&q=' . rawurlencode($query);
 ?>
-<h1>Yönetim</h1>
+<div class="page-heading"><h1>Yönetim</h1></div>
 <form method="get" action="<?= e(url('/yonetim')) ?>" class="search">
     <div class="admin-filter-field">
         <label for="admin-exam-type">Sınav türü</label>

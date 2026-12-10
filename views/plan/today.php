@@ -3,17 +3,21 @@ declare(strict_types=1);
 use App\Core\{Csrf, Duration};
 $labels = ['planned' => 'Planlandı', 'in_progress' => 'Devam ediyor', 'completed' => 'Tamamlandı'];
 ?>
-<h1>Bugün — <?= e($day->format('d.m.Y')) ?></h1>
+<div class="page-heading"><div><h1>Bugün</h1><p><?= e($day->format('d.m.Y')) ?></p></div>
+    <a class="button" href="<?= e(url('/plan/yeni?tarih=' . $date)) ?>">Yeni plan ekle</a></div>
 <div class="date-row">
-    <form action="<?= e(url('/bugun')) ?>" method="get" class="date-row">
+    <form action="<?= e(url('/bugun')) ?>" method="get" class="toolbar">
+        <div class="field">
         <label for="date">Tarih</label>
         <input id="date" type="date" name="tarih" value="<?= e($date) ?>" required>
+        </div>
         <button type="submit">Göster</button>
     </form>
+    <nav class="segments" aria-label="Gün seçimi">
     <a href="<?= e(url('/bugun?tarih=' . $day->modify('-1 day')->format('Y-m-d'))) ?>">Önceki gün</a>
     <a href="<?= e(url('/bugun?tarih=' . $day->modify('+1 day')->format('Y-m-d'))) ?>">Sonraki gün</a>
+    </nav>
 </div>
-<p><a class="button" href="<?= e(url('/plan/yeni?tarih=' . $date)) ?>">Yeni plan ekle</a></p>
 <section class="stats" data-daily-stats data-date="<?= e($date) ?>" aria-label="Günlük özet">
     <div><span>Plan</span><strong data-stat="plans"><?= e($totals['plans']) ?></strong></div>
     <div><span>Tamamlanan</span><strong data-stat="completed"><?= e($totals['completed']) ?></strong></div>
@@ -27,11 +31,11 @@ $labels = ['planned' => 'Planlandı', 'in_progress' => 'Devam ediyor', 'complete
 <?php foreach ($plans as $plan): ?>
     <?php $current = (int) ($old['id'] ?? 0) === (int) $plan['id']; ?>
     <article class="card" data-plan-id="<?= e($plan['id']) ?>">
-        <h2><?= e($plan['subject_name']) ?> — <?= e($plan['topic_name']) ?></h2>
+        <div class="plan-heading"><h2><?= e($plan['subject_name']) ?> — <?= e($plan['topic_name']) ?></h2>
+        <span data-badge class="badge badge-<?= e($plan['status']) ?>"><?= e($labels[$plan['status']]) ?></span></div>
         <p class="meta"><?= e($plan['exam_type']) ?> · Hedef: <?= e(Duration::formatMinutes((int) $plan['target_minutes'])) ?> ·
             Gerçekleşen: <span data-actual><?= $plan['actual_minutes'] !== null
                 ? e(Duration::formatMinutes((int) $plan['actual_minutes'])) : '—' ?></span></p>
-        <p>Durum: <span data-badge class="badge badge-<?= e($plan['status']) ?>"><?= e($labels[$plan['status']]) ?></span></p>
         <p data-message aria-live="polite"></p>
         <?php if ($plan['note']): ?>
             <p>Plan notu: <?= e($plan['note']) ?></p>
