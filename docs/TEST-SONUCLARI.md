@@ -29,6 +29,7 @@ Sayılar tam çalıştırmadaki kontrol sayılarını gösterir.
 | LikeTest.php | Arama ifadesinde özel karakterlerin kaçırılması | 2 | Başarılı |
 | PlanRepositoryTest.php | Plan sahipliği, notlar, durum değişimi, haftalık toplam ve haftalık liste sınırları, kullanıcı ayrımı ve dönen alanlar | 12 | Başarılı |
 | PlanValidatorTest.php | Plan ve durum alanları, sınır değerleri ve süre biçimi | 12 | Başarılı |
+| ProfileTest.php | Profil parola değişikliği: otomatik doldurulan mevcut parola, hatalı ve doğru mevcut parola, bölümün açılıp kapanması | 5 | Başarılı |
 | RepositoryTest.php | Veritabanında ders arama ve konu listeleme | 2 | Başarılı |
 | RouterTest.php | Rota, yöntem, temel yol ve sayısal parametre eşleştirmesi | 7 | Başarılı |
 | SessionTest.php | Çıkışta oturum verisinin temizlenmesi ve oturum kimliğinin yenilenmesi | 1 | Başarılı |
@@ -40,7 +41,7 @@ PlanRepositoryTest.php haftalık tarih aralığı sınırlarını ve aynı adlı
 
 ## Toplam sonuç
 
-10 Aralık 2026 tarihinde tam test paketini yerel ortamda (XAMPP, PHP CLI) çalıştırdım. Oturum testi dahil 15 test dosyasında **110 başarılı, 0 başarısız** kontrol elde ettim.
+10 Aralık 2026 tarihinde tam test paketini yerel ortamda (XAMPP, PHP CLI) çalıştırdım. Oturum testi dahil 16 test dosyasında **115 başarılı, 0 başarısız** kontrol elde ettim.
 
 ## Tarayıcı akış kontrolleri
 

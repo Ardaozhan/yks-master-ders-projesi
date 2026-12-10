@@ -22,14 +22,19 @@ use App\Core\Csrf;
             <?php endforeach; ?>
         </select>
         <span class="error" id="type-error"><?= e($errors['student_type'] ?? '') ?></span>
-        <label for="current_password">Mevcut parola</label>
-        <input id="current_password" type="password" name="current_password" autocomplete="current-password"
-            aria-describedby="current-error">
-        <span class="error" id="current-error"><?= e($errors['current_password'] ?? '') ?></span>
-        <label for="password">Yeni parola (isteğe bağlı)</label>
-        <input id="password" type="password" name="password" minlength="8" autocomplete="new-password"
-            aria-describedby="password-error">
-        <span class="error" id="password-error"><?= e($errors['password'] ?? '') ?></span>
+        <details class="password-change" <?= isset($errors['current_password']) || isset($errors['password']) ? 'open' : '' ?>>
+            <summary>Parolayı değiştir</summary>
+            <div class="password-change-fields">
+                <label for="current_password">Mevcut parola</label>
+                <input id="current_password" type="password" name="current_password" autocomplete="current-password"
+                    aria-describedby="current-error">
+                <span class="error" id="current-error"><?= e($errors['current_password'] ?? '') ?></span>
+                <label for="password">Yeni parola</label>
+                <input id="password" type="password" name="password" minlength="8" autocomplete="new-password"
+                    aria-describedby="password-error">
+                <span class="error" id="password-error"><?= e($errors['password'] ?? '') ?></span>
+            </div>
+        </details>
         <button type="submit">Kaydet</button>
     </form>
 </section>

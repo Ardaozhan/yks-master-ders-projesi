@@ -79,6 +79,8 @@ button:disabled { opacity: .6; cursor: wait; }
 .admin-form-actions { justify-content: flex-start; margin-top: 1rem; }
 summary { color: var(--primary); font-weight: 600; cursor: pointer; }
 details { margin-top: 1rem; }
+.password-change summary { display: list-item; width: fit-content; padding: .625rem .75rem; border: 1px solid var(--border); border-radius: 4px; }
+.password-change-fields { padding-top: .25rem; }
 /* Catalogue, tables and progress */
 .catalog { display: grid; gap: 1rem; margin-top: 1.5rem; }
 .catalog section, .admin-subject-actions { padding: 1.5rem; border: 1px solid var(--border); border-radius: 4px; }
@@ -271,6 +273,8 @@ progress { width: 100%; max-width: none; }
 }
 /* Motion is opt-in and never hides content before JavaScript runs. */
 @media (prefers-reduced-motion: no-preference) {
+    .password-change[open] .password-change-fields { animation: enter 220ms ease-out; }
+    .password-change summary { transition: background-color 120ms ease; }
     button, .button { transition: background-color 120ms ease, transform 120ms ease; }
     button:active, .button:active { transform: scale(.98); }
     header nav a::after { transition: transform 180ms ease-out; }

@@ -27,11 +27,8 @@ final class ProfileController
         $password = rawInput('password');
         $current = rawInput('current_password');
         $errors = (new Validator())->profile($data, $password);
-        if (($password !== '' || $current !== '') && !Auth::verify($current, $user['password_hash'])) {
+        if ($password !== '' && !Auth::verify($current, $user['password_hash'])) {
             $errors['current_password'] = 'Mevcut parola hatalı.';
-        }
-        if ($current !== '' && $password === '') {
-            $errors['password'] = 'Yeni parola girin.';
         }
         if ($errors) {
             Session::flash('profile_errors', $errors);
