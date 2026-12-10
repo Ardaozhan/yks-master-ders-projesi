@@ -20,7 +20,7 @@ use App\Core\Csrf;
         <div class="auth-field"><label for="password">Parola</label>
         <div class="password-control">
         <input id="password" name="password" type="password" minlength="8" autocomplete="new-password"
-            aria-describedby="password-error" required>
+            aria-describedby="password-error password-hint" required>
         <button type="button" class="password-toggle" aria-controls="password" aria-pressed="false" hidden>Göster</button></div>
         <span class="auth-hint" id="password-hint">En az 8 karakter</span>
         <span class="error" id="password-error"><?= e($errors['password'] ?? '') ?></span></div>

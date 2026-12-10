@@ -79,6 +79,9 @@ final class PlanApiController
     /** Delete an owned plan. */
     public function delete(int $id): void
     {
+        if (!$this->validId($id)) {
+            return;
+        }
         if (!(new PlanRepository())->delete($id, $this->userId())) {
             $this->respond(404, null, 'Plan bulunamadı.');
             return;
@@ -102,15 +105,19 @@ final class PlanApiController
         $data['note'] = (string) $data['note'];
         $repo = new PlanRepository();
         $errors = (new PlanValidator())->plan($data);
-        $same = $plan && (int) $plan['topic_id'] === (int) $data['topic_id']
-            && (int) $plan['subject_id'] === (int) $data['subject_id'] && $plan['exam_type'] === $data['type'];
-        if (!$same && !$repo->activeTopic((int) $data['topic_id'], (int) $data['subject_id'], (string) $data['type'])) {
+        $topicId = is_int($data['topic_id']) || is_string($data['topic_id']) ? filter_var($data['topic_id'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) : false;
+        $subjectId = is_int($data['subject_id']) || is_string($data['subject_id']) ? filter_var($data['subject_id'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) : false;
+        $same = $topicId !== false && $subjectId !== false && $plan && (int) $plan['topic_id'] === $topicId
+            && (int) $plan['subject_id'] === $subjectId && $plan['exam_type'] === $data['type'];
+        if ($topicId === false || $subjectId === false || (!$same && !$repo->activeTopic($topicId, $subjectId, (string) $data['type']))) {
             $errors['topic_id'] = 'Geçerli bir ders ve konu seçin.';
         }
         if ($errors) {
             $this->respond(422, null, 'Alanları kontrol edin.', $errors);
             return;
         }
+        $data['topic_id'] = $topicId;
+        $data['subject_id'] = $subjectId;
         $id = $plan ? (int) $plan['id'] : $repo->create($this->userId(), $data);
         if ($plan && !$repo->update($id, $this->userId(), $data)) {
             $this->respond(404, null, 'Plan bulunamadı.');
@@ -144,11 +151,23 @@ final class PlanApiController
 
     private function owned(int $id): ?array
     {
+        if (!$this->validId($id)) {
+            return null;
+        }
         $plan = (new PlanRepository())->findForUser($id, $this->userId());
         if (!$plan) {
             $this->respond(404, null, 'Plan bulunamadı.');
         }
         return $plan;
+    }
+
+    private function validId(int $id): bool
+    {
+        if (filter_var($id, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) === false) {
+            $this->respond(422, null, 'Alanları kontrol edin.', ['id' => 'Geçersiz kayıt.']);
+            return false;
+        }
+        return true;
     }
 
     private function userId(): int

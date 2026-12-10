@@ -48,7 +48,7 @@ final class CatalogController
         $type = $_GET['tur'] ?? '';
         if (!in_array($type, ['TYT', 'AYT'], true)) {
             http_response_code(400);
-            echo json_encode(['status' => 'error', 'data' => null, 'error' => 'Geçersiz sınav türü', 'errors' => null]);
+            echo json_encode(['status' => 'error', 'data' => null, 'error' => 'Geçersiz sınav türü', 'errors' => null], JSON_UNESCAPED_UNICODE);
             return;
         }
         echo json_encode(['status' => 'ok', 'data' => (new SubjectRepository())->search($type, ''),

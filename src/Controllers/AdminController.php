@@ -19,7 +19,8 @@ final class AdminController
         $pages = max(1, (int) ceil($repo->count($type, $query) / 20));
         $page = min($page, $pages);
         $subjects = $repo->subjects($type, $query, $page);
-        $selected = $repo->find('subject', max(0, (int) ($_GET['ders'] ?? 0)));
+        $selectedId = filter_var($_GET['ders'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        $selected = $selectedId !== false ? $repo->find('subject', $selectedId) : null;
         if (!$selected || $selected['exam_type'] !== $type) {
             $selected = $subjects[0] ?? null;
         }
@@ -60,9 +61,9 @@ final class AdminController
     public function toggle(): void
     {
         $type = input('type');
-        $id = (int) input('id');
+        $id = filter_var(input('id'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
         $repo = new AdminRepository();
-        $item = in_array($type, ['subject', 'topic'], true) ? $repo->find($type, $id) : null;
+        $item = $id !== false && in_array($type, ['subject', 'topic'], true) ? $repo->find($type, $id) : null;
         $subject = $item && $type === 'topic' ? $repo->find('subject', (int) $item['subject_id']) : $item;
         if (!$item || !$subject || !$repo->toggle($type, $id)) {
             Session::flash('message', 'Kayıt güncellenemedi.');
@@ -75,25 +76,26 @@ final class AdminController
     private function save(string $type, bool $update): void
     {
         $repo = new AdminRepository();
-        $id = $update ? (int) input('id') : 0;
+        $id = $update ? filter_var(input('id'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) : 0;
         $data = ['name' => trim(input('name')), 'sort_order' => input('sort_order'),
             'exam_type' => input('exam_type'), 'subject_id' => input('subject_id')];
-        $subject = $type === 'topic' ? $repo->find('subject', (int) $data['subject_id']) : null;
+        $subjectId = filter_var($data['subject_id'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        $subject = $type === 'topic' && $subjectId !== false ? $repo->find('subject', $subjectId) : null;
         $errors = (new AdminValidator())->validate($data, $type === 'subject');
         if ($type === 'topic' && !$subject) {
             $errors['subject_id'] = 'Geçerli bir ders seçin.';
         }
-        $existing = $update ? $repo->find($type, $id) : null;
+        $existing = $update && $id !== false ? $repo->find($type, $id) : null;
         if ($update && !$existing) {
             $errors['id'] = 'Kayıt bulunamadı.';
         }
-        if (!isset($errors['name']) && !isset($errors['exam_type']) && !isset($errors['subject_id'])
+        if (!isset($errors['id']) && !isset($errors['name']) && !isset($errors['exam_type']) && !isset($errors['subject_id'])
             && $repo->duplicate($type, $data, $id)) {
             $errors['name'] = 'Bu ad zaten kullanılıyor.';
         }
         $examType = $subject['exam_type'] ?? (in_array($data['exam_type'], ['TYT', 'AYT'], true)
             ? $data['exam_type'] : 'TYT');
-        $subjectId = $type === 'topic' ? (int) $data['subject_id'] : $id;
+        $subjectId = $type === 'topic' ? ($subjectId ?: 0) : ($id ?: 0);
         if ($errors) {
             if ($type === 'subject' && $existing) {
                 $examType = $existing['exam_type'];
@@ -103,6 +105,9 @@ final class AdminController
             Session::flash('admin_form', $type . ($update ? '-' . $id : '-new'));
             Session::flash('message', 'Kayıt kaydedilemedi. Alanları kontrol edin.');
         } else {
+            if ($type === 'topic') {
+                $data['subject_id'] = $subjectId;
+            }
             $savedId = $repo->save($type, $data, $id);
             $subjectId = $type === 'subject' ? $savedId : $subjectId;
             Session::flash('message', 'Kayıt kaydedildi.');

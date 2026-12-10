@@ -47,6 +47,9 @@ final class PlanValidator
 
     private function inRange(mixed $value, int $min, int $max): bool
     {
+        if (!is_int($value) && !is_string($value)) {
+            return false;
+        }
         return filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => $min, 'max_range' => $max]])
             !== false;
     }

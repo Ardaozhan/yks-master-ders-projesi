@@ -14,6 +14,8 @@ final class AuthController
     private const LOGIN_WINDOW_SECONDS = 15 * 60;
     private const LOGIN_PAIR_LIMIT = 5;
     private const LOGIN_EMAIL_LIMIT = 20;
+    private const LOGIN_IP_LIMIT = 30;
+    private const DUMMY_HASH = '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.';
     /** Display and process registration. */
     public function register(): void
     {
@@ -21,6 +23,12 @@ final class AuthController
             $this->form('register');
             return;
         }
+        $attempts = new LoginAttemptRepository();
+        $ip = $_SERVER['REMOTE_ADDR'];
+        if ($attempts->recentRegistrationsForIp($ip, self::LOGIN_WINDOW_SECONDS) >= 10) {
+            $this->fail('register', ['email' => 'Çok fazla deneme. Lütfen 15 dakika sonra tekrar deneyin.'], []);
+        }
+        $attempts->recordFailure('register:' . hash('sha256', input('email')), $ip);
         $data = [
             'full_name' => input('full_name'),
             'email' => input('email'),
@@ -55,14 +63,19 @@ final class AuthController
         }
         $data = ['email' => input('email')];
         $email = strtolower(trim($data['email']));
+        if (strlen($email) > 254 || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $this->fail('login', ['general' => 'E-posta veya parola hatalı'], $data);
+        }
         $ip = $_SERVER['REMOTE_ADDR'];
         $attempts = new LoginAttemptRepository();
         if ($attempts->recentFailures($email, $ip, self::LOGIN_WINDOW_SECONDS) >= self::LOGIN_PAIR_LIMIT
-            || $attempts->recentFailuresForEmail($email, self::LOGIN_WINDOW_SECONDS) >= self::LOGIN_EMAIL_LIMIT) {
+            || $attempts->recentFailuresForEmail($email, self::LOGIN_WINDOW_SECONDS) >= self::LOGIN_EMAIL_LIMIT
+            || $attempts->recentFailuresForIp($ip, self::LOGIN_WINDOW_SECONDS) >= self::LOGIN_IP_LIMIT) {
             $this->fail('login', ['general' => 'Çok fazla deneme. Lütfen 15 dakika sonra tekrar deneyin.'], $data);
         }
         $user = (new UserRepository())->findByEmail($data['email']);
-        if (!$user || !Auth::verify(rawInput('password'), $user['password_hash'])) {
+        $valid = Auth::verify(rawInput('password'), $user['password_hash'] ?? self::DUMMY_HASH);
+        if (!$user || !$valid) {
             $attempts->recordFailure($email, $ip);
             $this->fail('login', ['general' => 'E-posta veya parola hatalı'], $data);
         }

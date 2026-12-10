@@ -12,9 +12,10 @@ const App = {
     return body?.data;
   },
   error(input, message) {
-    const id = input.getAttribute('aria-describedby') || input.closest('fieldset')?.getAttribute('aria-describedby');
+    const id = (input.getAttribute('aria-describedby') || input.closest('fieldset')?.getAttribute('aria-describedby') || '').split(' ')[0];
     const element = (id && document.getElementById(id)) || input.nextElementSibling;
     if (element?.classList.contains('error')) element.textContent = message;
+    if (message) input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid');
   },
   validate(form) {
     let valid = true;
@@ -48,14 +49,18 @@ const App = {
     return valid;
   },
   async options(select, path, prompt) {
+    const requestId = (select._optionsRequestId || 0) + 1;
+    select._optionsRequestId = requestId;
     select.disabled = true;
     select.replaceChildren(new Option('Yükleniyor…', ''));
     try {
       const data = await this.request(path);
+      if (select._optionsRequestId !== requestId) return;
       select.replaceChildren(new Option(prompt, ''));
       data.forEach(item => select.add(new Option(item.name, item.id)));
       select.disabled = false;
     } catch {
+      if (select._optionsRequestId !== requestId) return;
       select.replaceChildren(new Option('Yüklenemedi, tekrar deneyin.', ''));
       select.disabled = false;
     }
@@ -63,15 +68,29 @@ const App = {
   selects() {
     const type = document.querySelector('[data-exam-type]');
     const subject = document.querySelector('[data-topic-select]');
-    if (!type || !subject) return;
+    if (!subject) return;
     const topic = document.getElementById(subject.dataset.topicSelect);
-    type.addEventListener('change', () => {
+    if (!topic) return;
+    type?.addEventListener('change', () => {
+      topic._optionsRequestId = (topic._optionsRequestId || 0) + 1;
+      topic.disabled = false;
       topic.replaceChildren(new Option('Önce ders seçin', ''));
       this.options(subject, `/api/subjects?tur=${encodeURIComponent(type.value)}`, 'Ders seçin');
     });
-    subject.addEventListener('change', () => {
-      if (!subject.value) return topic.replaceChildren(new Option('Önce ders seçin', ''));
-      this.options(topic, `/api/konular?ders=${encodeURIComponent(subject.value)}`, 'Konu seçin');
+    subject.addEventListener('change', async () => {
+      if (!subject.value) {
+        topic._optionsRequestId = (topic._optionsRequestId || 0) + 1;
+        topic.disabled = false;
+        return topic.replaceChildren(new Option('Önce ders seçin', ''));
+      }
+      const selected = subject.value;
+      await this.options(topic, `/api/konular?ders=${encodeURIComponent(selected)}`, subject.dataset.historyTopics ? 'Tüm konular' : 'Konu seçin');
+      if (subject.value !== selected) return;
+      if (subject.dataset.historyTopics && topic.options[0].textContent !== 'Yüklenemedi, tekrar deneyin.') {
+        const topics = JSON.parse(subject.dataset.historyTopics).filter(item => String(item.subject_id) === selected);
+        topic.replaceChildren(new Option('Tüm konular', ''));
+        topics.forEach(item => topic.add(new Option(item.name + (Number(item.is_active) ? '' : ' (pasif)'), item.id)));
+      }
     });
   },
   async status(form, card) {
@@ -85,6 +104,10 @@ const App = {
       badge.className = `badge badge-${plan.status}`;
       badge.textContent = { planned: 'Planlandı', in_progress: 'Devam ediyor', completed: 'Tamamlandı' }[plan.status];
       const minutes = plan.actual_minutes;
+      if (plan.status === 'planned') {
+        form.elements.actual_minutes.value = '';
+        form.elements.note.value = '';
+      }
       card.querySelector('[data-actual]').textContent = minutes === null ? '—' :
         [Math.floor(minutes / 60) ? `${Math.floor(minutes / 60)} sa` : '', minutes % 60 ? `${minutes % 60} dk` : '']
           .filter(Boolean).join(' ');
@@ -214,6 +237,7 @@ const App = {
       form.noValidate = true;
       form.addEventListener('submit', async event => {
         if (event.defaultPrevented) return;
+        if (form.dataset.confirm && !window.confirm(form.dataset.confirm)) { event.preventDefault(); return; }
         if (!this.validate(form)) { event.preventDefault(); return; }
         if (form.hasAttribute('data-auth-form')) {
           const submit = form.querySelector('button[type="submit"]');

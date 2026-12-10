@@ -28,7 +28,7 @@ $months = [1 => 'Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz'
             <?php foreach ($subjects as $subject): ?>
                 <tr><td><?= e($subject['name'] . ' (' . $subject['exam_type'] . ')') ?></td><td><?= e($subject['plans']) ?></td>
                     <td><?= e($subject['completed']) ?></td>
-                    <td class="subject-bar"><span class="subject-bar-content"><span class="bar-track" role="img" aria-label="<?= e($subject['name'] . ' (' . $subject['exam_type'] . '): ' . Duration::formatMinutes((int) $subject['actual'])) ?>"><span class="bar-fill" style="width: <?= e((int) $subject['actual'] / $maxActual * 100) ?>%"></span></span>
+                    <td class="subject-bar"><span class="subject-bar-content"><meter min="0" max="<?= e($maxActual) ?>" value="<?= e((int) $subject['actual']) ?>" aria-label="<?= e($subject['name'] . ' (' . $subject['exam_type'] . '): ' . Duration::formatMinutes((int) $subject['actual'])) ?>"></meter>
                         <span><?= e(Duration::formatMinutes((int) $subject['actual'])) ?></span></span></td></tr>
             <?php endforeach; ?>
         </tbody>

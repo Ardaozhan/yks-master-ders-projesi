@@ -43,7 +43,6 @@ $labels = ['planned' => 'Planlandı', 'in_progress' => 'Devam ediyor', 'complete
         <div class="actions">
         <a class="button secondary" href="<?= e(url('/plan/duzenle?id=' . $plan['id'])) ?>">Düzenle</a>
         <form method="post" action="<?= e(url('/plan/sil')) ?>" data-delete-plan
-            onsubmit="return confirm(this.dataset.confirm)"
             data-confirm="<?= e($plan['topic_name'] . ' planı silinsin mi?') ?>">
             <input type="hidden" name="_csrf" value="<?= e(Csrf::token()) ?>">
             <input type="hidden" name="id" value="<?= e($plan['id']) ?>">
@@ -56,7 +55,7 @@ $labels = ['planned' => 'Planlandı', 'in_progress' => 'Devam ediyor', 'complete
             <input type="hidden" name="_csrf" value="<?= e(Csrf::token()) ?>">
             <input type="hidden" name="id" value="<?= e($plan['id']) ?>">
             <label for="status-<?= e($plan['id']) ?>">Durum</label>
-            <select id="status-<?= e($plan['id']) ?>" name="status">
+            <select id="status-<?= e($plan['id']) ?>" name="status" aria-describedby="status-error-<?= e($plan['id']) ?>" <?= $current && isset($errors['status']) ? 'aria-invalid="true"' : '' ?>>
                 <?php foreach ($labels as $value => $label): ?>
                     <option value="<?= e($value) ?>"
                         <?= ($current ? $old['status'] : $plan['status']) === $value ? 'selected' : '' ?>>
@@ -64,16 +63,16 @@ $labels = ['planned' => 'Planlandı', 'in_progress' => 'Devam ediyor', 'complete
                     </option>
                 <?php endforeach; ?>
             </select>
-            <span class="error"><?= e($current ? ($errors['status'] ?? '') : '') ?></span>
+            <span class="error" id="status-error-<?= e($plan['id']) ?>"><?= e($current ? ($errors['status'] ?? '') : '') ?></span>
             <label for="actual-<?= e($plan['id']) ?>">Gerçekleşen süre (dakika)</label>
             <input id="actual-<?= e($plan['id']) ?>" name="actual_minutes" type="number" min="1" max="600"
-                value="<?= e($current ? $old['actual_minutes'] : ($plan['actual_minutes'] ?: '')) ?>">
-            <span class="error"><?= e($current ? ($errors['actual_minutes'] ?? '') : '') ?></span>
+                value="<?= e($current ? $old['actual_minutes'] : ($plan['actual_minutes'] ?: '')) ?>" aria-describedby="actual-error-<?= e($plan['id']) ?>" <?= $current && isset($errors['actual_minutes']) ? 'aria-invalid="true"' : '' ?>>
+            <span class="error" id="actual-error-<?= e($plan['id']) ?>"><?= e($current ? ($errors['actual_minutes'] ?? '') : '') ?></span>
             <label for="note-<?= e($plan['id']) ?>">Çalışma notu</label>
-            <textarea id="note-<?= e($plan['id']) ?>" name="note" maxlength="255"><?= e(
+            <textarea id="note-<?= e($plan['id']) ?>" name="note" maxlength="255" aria-describedby="note-error-<?= e($plan['id']) ?>" <?= $current && isset($errors['note']) ? 'aria-invalid="true"' : '' ?>><?= e(
                 $current ? $old['note'] : ($plan['record_note'] ?? '')
             ) ?></textarea>
-            <span class="error"><?= e($current ? ($errors['note'] ?? '') : '') ?></span>
+            <span class="error" id="note-error-<?= e($plan['id']) ?>"><?= e($current ? ($errors['note'] ?? '') : '') ?></span>
             <button type="submit">Durumu kaydet</button>
         </form>
         </details>

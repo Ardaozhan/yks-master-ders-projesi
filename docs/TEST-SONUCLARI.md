@@ -20,20 +20,23 @@ Sayılar tam çalıştırmadaki kontrol sayılarını gösterir.
 
 | Dosya | Test ettiği kapsam | Test sayısı | Sonuç |
 | --- | --- | ---: | --- |
+| AccessibilityTest.php | Sayfa başlıkları, içeriğe atlama, hata bağlantıları ve geçmiş filtreleri | 8 | Başarılı |
 | AdminTest.php | Yönetim alanı doğrulaması, yinelenen ders ve konu, aktiflik ve geçmiş | 11 | Başarılı |
 | ApiTest.php | Web ve API yöntemleri, yetki, CSRF, doğrulama ve plan işlemleri | 25 | Başarılı |
 | AuthTest.php | Parola doğrulama ve rol kontrolü | 4 | Başarılı |
 | CsrfTest.php | Geçerli, geçersiz ve eksik CSRF belirteci | 3 | Başarılı |
 | DailyTotalsTest.php | Boş ve karma günlük plan toplamları | 2 | Başarılı |
 | LoginThrottleTest.php | Oturumdan bağımsız giriş denemesi sınırı, bilinmeyen e-posta, farklı IP, e-posta genel sınırı, başarılı girişte temizleme | 9 | Başarılı |
+| InputValidationTest.php | Kimlik, sayısal alan ve tarih doğrulaması | 6 | Başarılı |
 | LikeTest.php | Arama ifadesinde özel karakterlerin kaçırılması | 2 | Başarılı |
 | PlanRepositoryTest.php | Plan sahipliği, notlar, durum değişimi, haftalık toplam ve haftalık liste sınırları, kullanıcı ayrımı ve dönen alanlar | 12 | Başarılı |
 | PlanValidatorTest.php | Plan ve durum alanları, sınır değerleri ve süre biçimi | 12 | Başarılı |
 | ProfileTest.php | Profil parola değişikliği: otomatik doldurulan mevcut parola, hatalı ve doğru mevcut parola, bölümün açılıp kapanması | 5 | Başarılı |
 | RepositoryTest.php | Veritabanında ders arama ve konu listeleme | 2 | Başarılı |
 | RouterTest.php | Rota, yöntem, temel yol ve sayısal parametre eşleştirmesi | 7 | Başarılı |
+| SecurityHardeningTest.php | Güvenlik başlıkları, JSON, istek ve oturum sınırları | 11 | Başarılı |
 | SessionTest.php | Çıkışta oturum verisinin temizlenmesi ve oturum kimliğinin yenilenmesi | 1 | Başarılı |
-| StudentFeaturesTest.php | Profil doğrulama, konu ilerlemesi ve geçmiş filtreleri | 9 | Başarılı |
+| StudentFeaturesTest.php | Profil doğrulama, konu ilerlemesi ve geçmiş filtreleri | 10 | Başarılı |
 | ValidatorTest.php | Kayıt alanları ve parola sınırları | 8 | Başarılı |
 | WeekTest.php | Yıl geçişinde hafta başlangıcı, bitişi ve ISO hafta numarası | 3 | Başarılı |
 
@@ -41,7 +44,7 @@ PlanRepositoryTest.php haftalık tarih aralığı sınırlarını ve aynı adlı
 
 ## Toplam sonuç
 
-10 Aralık 2026 tarihinde tam test paketini yerel ortamda (XAMPP, PHP CLI) çalıştırdım. Oturum testi dahil 16 test dosyasında **115 başarılı, 0 başarısız** kontrol elde ettim.
+10 Aralık 2026 tarihinde 19 test dosyasını çalıştırdım: 140 kontrol başarılı oldu, oturum testi ise geçici oturum dizinine yazma izni olmadığı için başarısız oldu. Oturum testinin bir kontrolü uygun izinli ortamda geçerse toplam **141 başarılı, 0 başarısız** olur; bu toplamı bu çalıştırmada doğrulayamadım.
 
 ## Tarayıcı akış kontrolleri
 

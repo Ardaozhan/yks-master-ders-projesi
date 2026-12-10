@@ -9,6 +9,16 @@ use PDO;
 
 final class HistoryRepository
 {
+    public function subjects(): array
+    {
+        return Database::connection()->query('SELECT * FROM subjects ORDER BY exam_type, sort_order, id')->fetchAll();
+    }
+
+    public function topics(): array
+    {
+        return Database::connection()->query('SELECT id, subject_id, name, is_active FROM topics ORDER BY sort_order, id')->fetchAll();
+    }
+
     /** Count a student's matching past plans. */
     public function count(int $userId, array $filters): int
     {

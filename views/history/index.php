@@ -2,26 +2,31 @@
 declare(strict_types=1);
 use App\Core\Duration;
 $labels = ['planned' => 'Planlandı', 'in_progress' => 'Devam ediyor', 'completed' => 'Tamamlandı'];
-$active = array_filter($filters, fn ($value) => $value !== '');
+$active = [];
+foreach (['baslangic' => 'Başlangıç', 'bitis' => 'Bitiş'] as $key => $label) {
+    if ($filters[$key] !== '') $active[] = $label . ': ' . $filters[$key];
+}
+foreach ($subjects as $subject) if ((string) $subject['id'] === $filters['ders']) $active[] = 'Ders: ' . $subject['name'];
+foreach ($allTopics as $topic) if ((string) $topic['id'] === $filters['konu']) $active[] = 'Konu: ' . $topic['name'];
 ?>
 <div class="page-heading"><h1>Geçmiş</h1></div>
 <form method="get" action="<?= e(url('/gecmis')) ?>" class="toolbar history-filters">
     <div class="field">
     <label for="start">Başlangıç</label>
-    <input id="start" type="date" name="baslangic" value="<?= e($filters['baslangic']) ?>">
-    <span class="error"><?= e($errors['baslangic'] ?? '') ?></span>
+    <input id="start" type="date" name="baslangic" value="<?= e($filters['baslangic']) ?>" aria-describedby="start-error" <?= isset($errors['baslangic']) ? 'aria-invalid="true"' : '' ?>>
+    <span class="error" id="start-error"><?= e($errors['baslangic'] ?? '') ?></span>
     </div><div class="field">
     <label for="end">Bitiş</label>
-    <input id="end" type="date" name="bitis" value="<?= e($filters['bitis']) ?>">
-    <span class="error"><?= e($errors['bitis'] ?? '') ?></span>
+    <input id="end" type="date" name="bitis" value="<?= e($filters['bitis']) ?>" aria-describedby="end-error" <?= isset($errors['bitis']) ? 'aria-invalid="true"' : '' ?>>
+    <span class="error" id="end-error"><?= e($errors['bitis'] ?? '') ?></span>
     </div><div class="field">
     <label for="subject">Ders</label>
-    <select id="subject" name="ders">
+    <select id="subject" name="ders" data-topic-select="topic" data-history-topics="<?= e(json_encode($allTopics, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)) ?>">
         <option value="">Tüm dersler</option>
         <?php foreach ($subjects as $subject): ?>
             <option value="<?= e($subject['id']) ?>"
                 <?= $filters['ders'] === (string) $subject['id'] ? 'selected' : '' ?>>
-                <?= e($subject['exam_type'] . ' — ' . $subject['name']) ?>
+                <?= e($subject['exam_type'] . ' — ' . $subject['name'] . (!$subject['is_active'] ? ' (pasif)' : '')) ?>
             </option>
         <?php endforeach; ?>
     </select>
@@ -31,7 +36,7 @@ $active = array_filter($filters, fn ($value) => $value !== '');
         <option value="">Tüm konular</option>
         <?php foreach ($topics as $topic): ?>
             <option value="<?= e($topic['id']) ?>" <?= $filters['konu'] === (string) $topic['id'] ? 'selected' : '' ?>>
-                <?= e($topic['name']) ?>
+                <?= e($topic['name'] . (!$topic['is_active'] ? ' (pasif)' : '')) ?>
             </option>
         <?php endforeach; ?>
     </select>
@@ -39,7 +44,7 @@ $active = array_filter($filters, fn ($value) => $value !== '');
     <button type="submit">Filtrele</button>
 </form>
 <?php if ($active): ?>
-    <p>Aktif filtreler: <?= e(http_build_query($active, '', ', ')) ?>
+    <p>Aktif filtreler: <?= e(implode(', ', $active)) ?>
         · <a href="<?= e(url('/gecmis')) ?>">Filtreleri temizle</a></p>
 <?php endif; ?>
 <?php if (!$hasData): ?>
@@ -47,7 +52,7 @@ $active = array_filter($filters, fn ($value) => $value !== '');
 <?php elseif (!$plans): ?>
     <div class="empty-state"><p>Bu filtrelerle sonuç bulunamadı.</p><a class="button" href="<?= e(url('/gecmis')) ?>">Filtreleri temizle</a></div>
 <?php endif; ?>
-<?php if ($plans): ?><div class="history-list"><table>
+<?php if ($plans): ?><div class="history-list table-wrap"><table>
 <thead><tr><th>Tarih</th><th>Sınav · Ders</th><th>Konu</th><th>Durum</th><th>Hedef</th><th>Gerçekleşen</th></tr></thead><tbody>
 <?php foreach ($plans as $plan): ?>
     <tr>

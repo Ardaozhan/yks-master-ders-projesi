@@ -33,6 +33,7 @@ final class Auth
     /** Start an authenticated session. */
     public static function login(array $user): void
     {
+        header('Cache-Control: no-store');
         session_regenerate_id(true);
         $_SESSION['user'] = ['id' => $user['id'], 'full_name' => $user['full_name'], 'role' => $user['role']];
         unset($_SESSION['attempts'], $_SESSION['locked_until'], $_SESSION['_csrf']);

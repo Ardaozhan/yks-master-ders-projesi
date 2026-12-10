@@ -26,6 +26,13 @@ spl_autoload_register(function (string $class): void {
 require dirname(__DIR__) . '/src/helpers.php';
 ini_set('display_errors', '0');
 Session::start();
+header('X-Frame-Options: DENY');
+header('X-Content-Type-Options: nosniff');
+header('Referrer-Policy: same-origin');
+header("Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'self'");
+if (\App\Core\Auth::user()) {
+    header('Cache-Control: no-store');
+}
 
 try {
     $configFile = dirname(__DIR__) . '/config/config.php';
@@ -42,12 +49,15 @@ try {
             if ($allowed) {
                 header('Allow: ' . implode(', ', $allowed));
             }
-            echo json_encode(['status' => 'error', 'data' => null, 'error' => 'İstek bulunamadı.', 'errors' => null]);
+            echo json_encode(['status' => 'error', 'data' => null, 'error' => $allowed
+                ? 'Bu istek yöntemi desteklenmiyor.' : 'İstek bulunamadı.', 'errors' => null], JSON_UNESCAPED_UNICODE);
             exit;
         }
         if ($allowed) {
             header('Allow: ' . implode(', ', $allowed));
+            ob_start();
             View::render('errors/405', [], 405);
+            echo str_replace('Bu yönteme izin verilmiyor', 'Bu istek yöntemi desteklenmiyor.', ob_get_clean());
         } else {
             View::render('errors/404', [], 404);
         }

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Core\{Auth, View};
-use App\Repositories\{HistoryRepository, SubjectRepository, TopicRepository};
+use App\Repositories\HistoryRepository;
 
 final class HistoryController
 {
@@ -15,6 +15,10 @@ final class HistoryController
         $filters = [];
         foreach (['baslangic', 'bitis', 'ders', 'konu'] as $key) {
             $filters[$key] = is_string($_GET[$key] ?? null) ? trim($_GET[$key]) : '';
+        }
+        foreach (['ders', 'konu'] as $key) {
+            $id = filter_var($filters[$key], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+            $filters[$key] = $id === false ? '' : (string) $id;
         }
         $errors = [];
         foreach (['baslangic', 'bitis'] as $key) {
@@ -36,11 +40,11 @@ final class HistoryController
         $page = min($page, max(1, (int) ceil($total / 20)));
         $hasData = $repo->count($userId, []) > 0;
         $plans = $repo->page($userId, $filters, $page);
-        $subjectsRepo = new SubjectRepository();
-        $subjects = array_merge($subjectsRepo->search('TYT', ''), $subjectsRepo->search('AYT', ''));
-        $topics = (new TopicRepository())->forSubject((int) $filters['ders']);
+        $subjects = $repo->subjects();
+        $allTopics = $repo->topics();
+        $topics = array_filter($allTopics, fn ($topic) => (string) $topic['subject_id'] === $filters['ders']);
         View::render('history/index', compact('filters', 'page', 'total', 'hasData', 'plans', 'subjects', 'topics',
-            'errors'));
+            'errors', 'allTopics'));
     }
 
     /** Display an owned past plan and its study record. */

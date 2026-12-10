@@ -89,9 +89,11 @@ final class PlanController
         ];
         $errors = (new PlanValidator())->plan($data);
         $repo = new PlanRepository();
-        $sameTopic = $plan && (int) $plan['topic_id'] === (int) $data['topic_id']
-            && (int) $plan['subject_id'] === (int) $data['subject_id'] && $plan['exam_type'] === $data['type'];
-        if (!$sameTopic && !$repo->activeTopic((int) $data['topic_id'], (int) $data['subject_id'], $data['type'])) {
+        $topicId = filter_var($data['topic_id'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        $subjectId = filter_var($data['subject_id'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        $sameTopic = $topicId !== false && $subjectId !== false && $plan && (int) $plan['topic_id'] === $topicId
+            && (int) $plan['subject_id'] === $subjectId && $plan['exam_type'] === $data['type'];
+        if ($topicId === false || $subjectId === false || (!$sameTopic && !$repo->activeTopic($topicId, $subjectId, $data['type']))) {
             $errors['topic_id'] = 'Geçerli bir ders ve konu seçin.';
         }
         if ($errors) {
@@ -99,6 +101,8 @@ final class PlanController
             Session::flash('plan_old', $data);
             redirect($plan ? '/plan/duzenle?id=' . $plan['id'] : '/plan/yeni');
         }
+        $data['topic_id'] = $topicId;
+        $data['subject_id'] = $subjectId;
         if ($plan && !$repo->update((int) $plan['id'], $this->userId(), $data)) {
             $this->notFound();
         }
@@ -115,10 +119,13 @@ final class PlanController
         $errors = Session::pull('plan_errors', []);
         $type = $old['type'] ?? (is_string($_GET['tur'] ?? null) ? $_GET['tur'] : ($plan['exam_type'] ?? 'TYT'));
         $type = in_array($type, ['TYT', 'AYT'], true) ? $type : 'TYT';
-        $subjectId = (int) ($old['subject_id'] ?? (($plan && $plan['exam_type'] === $type) ? $plan['subject_id'] : 0));
+        $subjectId = filter_var($old['subject_id'] ?? (($plan && $plan['exam_type'] === $type) ? $plan['subject_id'] : null), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 0;
         $subjects = (new SubjectRepository())->search($type, '');
         $topics = $subjectId ? (new TopicRepository())->forSubject($subjectId) : [];
         $requestedDate = is_string($_GET['tarih'] ?? null) ? $_GET['tarih'] : date('Y-m-d');
+        if (isset((new PlanValidator())->plan(['date' => $requestedDate, 'target_minutes' => 5])['date'])) {
+            $requestedDate = date('Y-m-d');
+        }
         $date = $old['date'] ?? ($plan['plan_date'] ?? $requestedDate);
         View::render('plan/form', compact('plan', 'old', 'errors', 'type', 'subjects', 'topics', 'subjectId', 'date'));
     }
@@ -135,6 +142,9 @@ final class PlanController
 
     private function owned(int $id): array
     {
+        if ($id < 1) {
+            $this->notFound();
+        }
         $plan = (new PlanRepository())->findForUser($id, $this->userId());
         if (!$plan) {
             $this->notFound();
