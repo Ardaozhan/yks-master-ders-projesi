@@ -25,6 +25,7 @@ Sayılar tam çalıştırmadaki kontrol sayılarını gösterir.
 | AuthTest.php | Parola doğrulama ve rol kontrolü | 4 | Başarılı |
 | CsrfTest.php | Geçerli, geçersiz ve eksik CSRF belirteci | 3 | Başarılı |
 | DailyTotalsTest.php | Boş ve karma günlük plan toplamları | 2 | Başarılı |
+| LoginThrottleTest.php | Oturumdan bağımsız giriş denemesi sınırı, bilinmeyen e-posta, farklı IP, e-posta genel sınırı, başarılı girişte temizleme | 9 | Başarılı |
 | LikeTest.php | Arama ifadesinde özel karakterlerin kaçırılması | 2 | Başarılı |
 | PlanRepositoryTest.php | Plan sahipliği, notlar, durum değişimi, haftalık toplam ve haftalık liste sınırları, kullanıcı ayrımı ve dönen alanlar | 12 | Başarılı |
 | PlanValidatorTest.php | Plan ve durum alanları, sınır değerleri ve süre biçimi | 12 | Başarılı |
@@ -39,7 +40,7 @@ PlanRepositoryTest.php haftalık tarih aralığı sınırlarını ve aynı adlı
 
 ## Toplam sonuç
 
-10 Aralık 2026 tarihinde tam test paketini yerel ortamda (XAMPP, PHP CLI) çalıştırdım. Oturum testi dahil 14 test dosyasında **101 başarılı, 0 başarısız** kontrol elde ettim.
+10 Aralık 2026 tarihinde tam test paketini yerel ortamda (XAMPP, PHP CLI) çalıştırdım. Oturum testi dahil 15 test dosyasında **110 başarılı, 0 başarısız** kontrol elde ettim.
 
 ## Tarayıcı akış kontrolleri
 

@@ -6,10 +6,14 @@ namespace App\Controllers;
 
 use App\Core\{Auth, Session, Validator, View};
 use App\Repositories\UserRepository;
+use App\Repositories\LoginAttemptRepository;
 use PDOException;
 
 final class AuthController
 {
+    private const LOGIN_WINDOW_SECONDS = 15 * 60;
+    private const LOGIN_PAIR_LIMIT = 5;
+    private const LOGIN_EMAIL_LIMIT = 20;
     /** Display and process registration. */
     public function register(): void
     {
@@ -50,18 +54,19 @@ final class AuthController
             return;
         }
         $data = ['email' => input('email')];
-        if (time() < ($_SESSION['locked_until'] ?? 0)) {
-            $this->fail('login', ['general' => 'Çok fazla deneme. Lütfen 30 saniye bekleyin.'], $data);
+        $email = strtolower(trim($data['email']));
+        $ip = $_SERVER['REMOTE_ADDR'];
+        $attempts = new LoginAttemptRepository();
+        if ($attempts->recentFailures($email, $ip, self::LOGIN_WINDOW_SECONDS) >= self::LOGIN_PAIR_LIMIT
+            || $attempts->recentFailuresForEmail($email, self::LOGIN_WINDOW_SECONDS) >= self::LOGIN_EMAIL_LIMIT) {
+            $this->fail('login', ['general' => 'Çok fazla deneme. Lütfen 15 dakika sonra tekrar deneyin.'], $data);
         }
         $user = (new UserRepository())->findByEmail($data['email']);
         if (!$user || !Auth::verify(rawInput('password'), $user['password_hash'])) {
-            $_SESSION['attempts'] = ($_SESSION['attempts'] ?? 0) + 1;
-            if ($_SESSION['attempts'] >= 5) {
-                $_SESSION['locked_until'] = time() + 30;
-                $_SESSION['attempts'] = 0;
-            }
+            $attempts->recordFailure($email, $ip);
             $this->fail('login', ['general' => 'E-posta veya parola hatalı'], $data);
         }
+        $attempts->clear($email, $ip);
         Auth::login($user);
         redirect($user['role'] === 'admin' ? '/yonetim' : '/bugun');
     }
