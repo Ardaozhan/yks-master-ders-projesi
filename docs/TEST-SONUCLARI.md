@@ -2,7 +2,7 @@
 
 ## Test ortamı
 
-Testleri 2 Aralık 2026 tarihinde Windows NT 10.0.26300.0 üzerinde çalıştırdım. Komut satırında PHP 8.2.12 kullandım. MariaDB istemcisinin `--version` çıktısı 10.4.32 sürümünü gösterdi; bu bilgi sunucunun sürümünü ayrıca doğrulamaz.
+Testleri 10 Aralık 2026 tarihinde Windows NT 10.0.26300.0 üzerinde çalıştırdım. Komut satırında PHP 8.2.12 kullandım. MariaDB istemcisinin `--version` çıktısı 10.4.32 sürümünü gösterdi; bu bilgi sunucunun sürümünü ayrıca doğrulamaz.
 
 ## Testlerin çalıştırılması
 
@@ -39,17 +39,22 @@ PlanRepositoryTest.php haftalık tarih aralığı sınırlarını ve aynı adlı
 
 ## Toplam sonuç
 
-2 Aralık 2026 tarihinde tam test paketini yerel ortamda (XAMPP, PHP CLI) çalıştırdım. Oturum testi dahil 14 test dosyasında **101 başarılı, 0 başarısız** kontrol elde ettim.
+10 Aralık 2026 tarihinde tam test paketini yerel ortamda (XAMPP, PHP CLI) çalıştırdım. Oturum testi dahil 14 test dosyasında **101 başarılı, 0 başarısız** kontrol elde ettim.
 
-## Elle yapılan kontroller
+## Tarayıcı akış kontrolleri
 
-Aşağıdaki oturumlu tarayıcı akışlarının sonuçlarını henüz doldurmadım:
+Bu akışları 10.12.2026 tarihinde yerel uygulamada Chromium ve Playwright betiğiyle çalıştırdım.
 
-- Öğrenci girişi ve çıkışı
-- Plan oluşturma, düzenleme, durum değiştirme ve silme
-- Konu ilerlemesi ve çalışma geçmişi
-- Profil güncelleme ve yönetici işlemleri
+| Akış | Kontrol edilen adımlar | Sonuç |
+| --- | --- | --- |
+| A — Öğrenci girişi ve çıkışı | Hatalı ve doğru giriş, çıkış, çıkış sonrası yönlendirme | Başarılı (4 adım) |
+| B — Plan işlemleri | Plan oluşturma, düzenleme, AJAX durum ve toplamlar, silme | Başarılı (4 adım) |
+| C — İlerleme ve geçmiş | Konu durumu, geri alma, tarih ve ders filtresi, detay | Başarılı (4 adım) |
+| D — Profil | Ad güncelleme ve geri alma | Başarılı (2 adım) |
+| E — Yönetim | Öğrenci yetkisi, yönetim, konu adı ve aktiflik, geri alma | Başarılı (5 adım) |
+| F — Kayıt doğrulaması | Kullanılmış e-posta ile kayıt denemesi | Başarılı (1 adım) |
+| G — Erişilebilirlik ve görünüm | Klavye odağı, mobil menü, azaltılmış hareket | Başarılı (3 adım) |
 
 ## Bilinen sınırlamalar
 
-- Otomatik test sonuçları, yukarıdaki oturumlu tarayıcı akışlarının elle kontrol edildiğini göstermez.
+- Tarayıcı akışlarını yalnızca yerel uygulamada Chromium ile kontrol ettim; diğer tarayıcıları kontrol etmedim.
