@@ -13,7 +13,7 @@ foreach (['baslangic' => 'Başlangıç', 'bitis' => 'Bitiş'] as $key => $label)
 foreach ($subjects as $subject) if ((string) $subject['id'] === $filters['ders']) $active[] = 'Ders: ' . $subject['name'];
 foreach ($allTopics as $topic) if ((string) $topic['id'] === $filters['konu']) $active[] = 'Konu: ' . $topic['name'];
 ?>
-<div class="line page-heading"><h1>Geçmiş</h1><a href="<?= e(url('/denemeler')) ?>">Deneme geçmişi</a></div>
+<div class="line page-heading"><h1>Geçmişim</h1><a href="<?= e(url('/denemeler')) ?>">Deneme geçmişi</a></div>
 <div class="history-tools">
     <nav class="segments" aria-label="Tarih aralığı">
         <?php foreach ([7=>'Son 7 gün',30=>'Son 30 gün',0=>'Tüm tarihler'] as $days=>$period):

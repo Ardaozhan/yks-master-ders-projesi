@@ -36,7 +36,8 @@ final class PlanController
         $old = Session::pull('status_old', []);
         $exams = (new ExamRepository())->forDates($this->userId(), $date, $date);
         $due = $date === date('Y-m-d') ? (new MistakeRepository())->counts($this->userId())['due'] : 0;
-        View::render('plan/today', compact('due', 'exams', 'goal', 'date', 'day', 'start', 'activity', 'plans', 'totals', 'records', 'prefs', 'errors', 'old'));
+        $topics = $date <= date('Y-m-d') ? (new TopicRepository())->labels() : [];
+        View::render('plan/today', compact('topics', 'end', 'due', 'exams', 'goal', 'date', 'day', 'start', 'activity', 'plans', 'totals', 'records', 'prefs', 'errors', 'old'));
     }
 
     /** Display the new plan form. */

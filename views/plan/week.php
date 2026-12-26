@@ -3,6 +3,7 @@ declare(strict_types=1);
 $shortDays = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
 $selectedDay = $date ?? date('Y-m-d');
 ?>
+<?php $peak = max([1, ...array_column($activity,'questions')]); ?>
 <nav class="week-strip" aria-label="Haftanın günleri">
     <?php foreach ($shortDays as $offset => $shortDay):
         $stamp = $start->modify("+$offset days");
@@ -24,6 +25,7 @@ $selectedDay = $date ?? date('Y-m-d');
     ?>
         <a href="<?= e(url('/bugun?tarih='.$key)) ?>" aria-label="<?= e($description) ?>"
             <?= $current ? 'aria-current="date"' : '' ?> <?= $isCurrentDay ? 'class="is-today"' : '' ?>>
+            <span class="week-volume" aria-hidden="true"><i style="height:<?= $questionCount ? max(1, round(100*$questionCount/$peak,2)) : 0 ?>%"></i></span>
             <span><?= $shortDay ?></span>
             <time datetime="<?= e($key) ?>"><?= $stamp->format('j') ?></time>
             <?php if ($questionCount || $otherCount || !$examCount): ?>

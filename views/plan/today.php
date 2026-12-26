@@ -25,56 +25,18 @@ $addPlan = url('/plan/yeni?tarih=' . $date);
 $target = (int) $totals['target'];
 $actual = (int) $totals['actual'];
 $remaining = max(0, $target - $actual);
+$period = [$activity[$date] ?? []];
+require __DIR__.'/period.php';
 ?>
-<div class="agenda journal">
-    <?php if ($errors): ?><div role="alert" class="error"><?= e(implode(' ', $errors)) ?></div><?php endif; ?>
-    <div class="line date-heading">
-        <h1><?= $isToday ? 'Bugün' : 'Günlük plan' ?></h1>
-        <details class="day-switch" id="day-switch">
-            <summary><?= e($when) ?></summary>
-            <div class="day-switch-body">
-    <nav class="line" aria-label="Gün seçimi">
-        <?php if ($date > '1000-01-01'): ?><a href="<?= e(url('/bugun?tarih='.$day->modify('-1 day')->format('Y-m-d'))) ?>">Önceki gün</a><?php endif; ?>
-        <a href="<?= e(url('/bugun')) ?>">Bugün</a>
-        <?php if ($date < '9999-12-31'): ?><a href="<?= e(url('/bugun?tarih='.$next)) ?>">Sonraki gün</a><?php endif; ?>
-    </nav>
-    <form class="date-row" method="get" action="<?= e(url('/bugun')) ?>">
-        <label for="date-picker">Tarih</label><input id="date-picker" type="date" min="1000-01-01" max="9999-12-31" name="tarih" value="<?= e($date) ?>" required>
-        <button>Göster</button>
-    </form>
-            </div>
-        </details>
+<?php if ($errors): ?><div role="alert" class="error"><?= e(implode(' ', $errors)) ?></div><?php endif; ?>
+<div class="notebook">
+    <?php require __DIR__.'/daily-header.php'; ?>
+    <div class="workspace sections">
+        <?php require __DIR__.'/day-records.php'; ?>
+        <?php require __DIR__.'/chart.php'; ?>
     </div>
-    <?php if ($isToday): ?>
-        <?php $goalLine = array_filter([$goal['exam_year'] ?? '', $goal['university'] ?? '', $goal['department'] ?? '',
-            isset($goal['target_rank']) ? 'İlk '.number_format((int) $goal['target_rank'], 0, ',', '.') : '']); ?>
-        <div class="line day-goals">
-            <?php if ($goalLine): ?><span><?= e(implode(' · ', $goalLine)) ?></span><?php endif; ?>
-            <nav aria-label="Çalışma raporları">
-                <a href="<?= e(url('/hedefler')) ?>">Hedeflerim</a>
-                <a href="<?= e(url('/haftalik')) ?>">Haftalık özet</a>
-                <a href="<?= e(url('/gelisim')) ?>">Gelişimim →</a>
-            </nav>
-        </div>
-    <?php endif; ?>
-    <?php if (!$future): ?>
-        <?php $period = [$activity[$date] ?? []]; require __DIR__.'/learning-summary.php'; ?>
-    <?php endif; ?>
-    <?php if ($due): ?>
-        <a class="review-due" href="<?= e(url('/yanlislar?durum=due')) ?>"><span>Tekrar tarihi gelen soru sayısı <b><?= $due ?></b></span><span>Defteri aç →</span></a>
-    <?php endif; ?>
-    <?php require __DIR__.'/week.php'; ?>
-    <?php if ($exams): ?>
-        <section class="exam-list"><div class="line"><h2>Denemeler (<?= count($exams) ?>)</h2><a href="<?= e(url('/denemeler')) ?>">Tüm denemeler</a></div>
-            <?php require __DIR__.'/../exams/rows.php'; ?>
-        </section>
-    <?php endif; ?>
-    <?php if ($records): ?>
-        <section class="journal-entries"><h2>Çalışma kayıtları (<?= count($records) ?>)</h2>
-        <?php require __DIR__ . '/records.php'; ?></section>
-    <?php elseif (!$future && !$exams): ?>
-        <p>Seçtiğin gün için henüz kayıt yok. Çözdüğün soruları, izlediğin bir videoyu veya çalıştığın konuyu ekleyebilirsin.</p>
-    <?php endif; ?>
+</div>
+<div class="agenda journal">
     <details class="schedule" <?= $future || isset($_GET['plan']) || $errors ? 'open' : '' ?>>
         <summary>Günlük plan ve süre<?= $target ? ' · Hedef ' . $target . ' dk' : '' ?></summary>
     <section class="study-cover" aria-labelledby="focus-title">

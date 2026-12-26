@@ -16,13 +16,21 @@ try {
     check(str_contains($home, 'Kurum girişi') && str_contains($home, 'Öğrenci girişi'), 'home entry links');
     check(str_contains($home, 'id="sample-correct" min="0" max="27" value="21" step="1"')
         && str_contains($home, 'Haftalık özeti gör') && str_contains($home, '21 doğru · 6 yanlış · 3 boş')
-        && !str_contains($home, 'dakika') && str_contains($home, 'student-480.webp'), 'question demo and responsive cover');
+        && !str_contains($home, 'dakika') && str_contains($home, 'cover-mascot') && str_contains($home, '/kurum/ornek')
+        && str_contains($home, 'id="okullar"'), 'question demo, mascot and classroom preview');
     check(str_contains($home, 'type="module"') && str_contains($home, 'landing.js')
         && !str_contains($home, 'agenda.min.js'), '3D bundle deferred on landing page');
     [, , $school] = apiRequest('/kurum');
     check(str_contains($school, 'action="/kurum"') && str_contains($school, 'name="password"')
         && !str_contains($school, '/kayit'), 'institution login without self registration');
     [, , $login] = apiRequest('/giris');
+    foreach ([$login, $school] as $form) {
+        check(str_contains($form,'class="login-mascot"') && str_contains($form, 'character.js')
+            && str_contains($form, 'mascot.min.js') && str_contains($form, 'autocomplete="current-password"')
+            && !str_contains($form, 'campus.webp'), 'mascot and password controls on login');
+    }
+    check(str_contains($home, 'mascot.min.js') && !str_contains($home, 'student-480.webp')
+        && !str_contains($home, 'campus.webp'), 'landing page uses the shared model without the old covers');
     preg_match('/name="_csrf" value="([^"]+)"/', $login, $m);
     apiRequest('/giris','POST',http_build_query(['_csrf'=>$m[1],'email'=>$email,'password'=>'Password123']));
     [, , $intro] = apiRequest('/tanitim');
@@ -30,9 +38,13 @@ try {
         && str_contains($intro, 'id="ornek"') && str_contains($intro, 'landing.js'), 'signed-in demo links back to plan');
     [, , $day] = apiRequest('/bugun');
     check(!str_contains($day, 'landing.js') && !str_contains($day, 'agenda.min.js'), 'demo stays off study pages');
-    check(str_contains($day, 'Merhaba, Study') && str_contains($day, 'Hızlı plan oluştur')
+    check(str_contains($day, 'Selam, <em>Study!</em>') && str_contains($day, 'Hızlı plan oluştur')
         && str_contains($day, 'student.js') && !str_contains($home, 'student.js'), 'student-only welcome and actions');
     check(substr_count($day, '<time datetime=') === 7 && substr_count($day, 'aria-current="date"') === 1, 'selected date in seven day strip');
+    check(str_contains($day, 'data-mascot="') && str_contains($day, 'mascot.min.js')
+        && !str_contains($day, 'src="/assets/js/mascot.min.js') && !str_contains($day, 'desk-960.webp')
+        && str_contains($day, 'id="quick"') && str_contains($day, 'name="studied_on" value="'.date('Y-m-d').'"'),
+        'student journal loads mascot separately and binds quick entry to the selected date');
     preg_match('/name="csrf-token" content="([^"]+)"/', $day, $m);
     $token = $m[1];
     $post = fn ($path,$fields) => apiRequest($path, 'POST', http_build_query(['_csrf'=>$token]+$fields));

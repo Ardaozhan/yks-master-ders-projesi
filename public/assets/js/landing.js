@@ -5,13 +5,25 @@ const motion = window.matchMedia('(prefers-reduced-motion: no-preference)');
 const dial = document.querySelector('#practice-dial');
 let weekly = false;
 let book;
+const toggle = document.querySelector('#book-toggle');
+const moduleUrl = document.querySelector('[data-mascot]')?.dataset.mascot;
+function closeBook() {
+  book?.dispose();
+  book = undefined;
+  toggle.textContent = '3B defterde aç';
+}
 
 function update() {
   const correct = slider.valueAsNumber;
   const accuracy = Math.round(100 * correct / 27);
   document.querySelector('#correct-amount').textContent = String(correct);
   slider.setAttribute('aria-valuetext', correct + ' doğru');
+  document.querySelector('#accuracy').textContent = '%' + accuracy;
+  document.querySelector('#right-part').style.width = (correct / 30 * 100) + '%';
+  document.querySelector('#wrong-part').style.width = ((27 - correct) / 30 * 100) + '%';
   document.querySelector('#sample-heading').textContent = weekly ? 'Örnek hafta' : 'Bugünün günlüğü';
+  document.querySelector('#sample-subject').textContent = weekly ? 'Haftalık toplam' : 'TYT Matematik';
+  document.querySelector('#sample-topic-label').textContent = weekly ? 'Tüm konular' : 'Problemler';
   document.querySelector('#sample-math').textContent = weekly ? '110 soru' : '30 soru';
   document.querySelector('#sample-video').textContent = weekly ? '5' : '1';
   document.querySelector('#sample-topic').textContent = weekly ? '7' : '2';
@@ -23,8 +35,7 @@ function update() {
   try {
     book?.show(correct, weekly);
   } catch {
-    book?.dispose();
-    book = undefined;
+    closeBook();
   }
 }
 
@@ -39,28 +50,26 @@ report.addEventListener('click', () => {
 });
 update();
 
-async function mount() {
-  if (!motion.matches || navigator.connection?.saveData || !window.WebGL2RenderingContext) return;
+// Reuse the already cached Three.js module. A second canvas is only created on request.
+function syncBook() {
+  toggle.hidden = !moduleUrl || !motion.matches || navigator.connection?.saveData || !window.WebGL2RenderingContext;
+  if (toggle.hidden) closeBook();
+}
+toggle.addEventListener('click', async () => {
+  if (book) return closeBook();
+  toggle.disabled = true;
   try {
-    const { createAgenda } = await import('./agenda.min.js');
-    if (!motion.matches || !visible || book) return;
+    const { createAgenda } = await import(moduleUrl);
+    if (toggle.hidden) return;
     book = createAgenda(stage);
+    toggle.textContent = 'Tabloya dön';
     update();
   } catch {
-    stage.classList.remove('has-book');
+    closeBook();
+    toggle.hidden = true;
+  } finally {
+    toggle.disabled = false;
   }
-}
-let visible = false;
-if ('IntersectionObserver' in window) {
-  const watch = new IntersectionObserver(entries => {
-    visible = entries[0].isIntersecting;
-    if (visible && !book) mount();
-  }, { rootMargin: '160px' });
-  watch.observe(stage);
-}
-motion.addEventListener('change', () => {
-  if (!motion.matches) {
-    book?.dispose();
-    book = undefined;
-  } else if (visible) mount();
 });
+motion.addEventListener('change', syncBook);
+syncBook();

@@ -3,8 +3,9 @@ declare(strict_types=1);
 use App\Core\Csrf;
 $institution = $view === 'auth/institution';
 ?>
-<section class="auth-layout">
-    <?php require __DIR__ . '/panel.php'; ?>
+<section class="auth-layout login-layout">
+    <canvas class="login-mascot" width="480" height="480" aria-hidden="true"
+        data-mascot="<?= e(asset('/assets/js/mascot.min.js')) ?>"></canvas>
     <div class="auth-form-column"><div class="auth-form-inner">
     <h1><?= $institution ? 'Kurum girişi' : 'Öğrenci girişi' ?></h1>
     <?php if ($institution): ?><p>Okulunuzun tanımladığı danışman hesabıyla sınıflarınızı takip edin.</p><?php endif; ?>
@@ -32,7 +33,10 @@ $institution = $view === 'auth/institution';
         <p>Hesap veya parola için kurum yetkilinize başvurun.</p>
         <p><a href="<?= e(url('/giris')) ?>">Öğrenci girişine geç</a></p>
     <?php else: ?>
-        <p><a href="<?= e(url('/parola-yenile')) ?>">Parolamı unuttum</a></p>
+        <div class="login-help">
+            <a href="<?= e(url('/parola-yenile')) ?>">Parolamı unuttum</a>
+            <a href="<?= e(url('/kurum')) ?>">Kurum girişi →</a>
+        </div>
     <?php endif; ?>
     </div></div>
 </section>

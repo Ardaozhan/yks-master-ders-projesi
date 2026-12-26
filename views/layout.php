@@ -3,7 +3,8 @@ declare(strict_types=1);
 use App\Core\{Auth, Csrf, Session};
 $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 $entry = in_array($view, ['auth/login','auth/recover','auth/register','auth/logout','auth/institution','home'], true);
-$student = !$entry && Auth::hasRole('student');
+$school = in_array($view, ['institution/panel', 'institution/student'], true);
+$student = !$entry && !$school && Auth::hasRole('student');
 $base = rtrim($GLOBALS['config']['base_path'], '/');
 $path = $base !== '' && str_starts_with($path, $base . '/') ? substr($path, strlen($base)) : $path;
 ?>
@@ -33,6 +34,21 @@ $path = $base !== '' && str_starts_with($path, $base . '/') ? substr($path, strl
         <?php endif; ?>
         <?php if ($entry): ?><link rel="stylesheet" href="<?= e(asset('/assets/css/entry.css')) ?>"><?php endif; ?>
         <link rel="stylesheet" href="<?= e(asset('/assets/css/motion.css')) ?>">
+        <?php if ($student): ?>
+            <link rel="stylesheet" href="<?= e(asset('/assets/css/edition.css')) ?>">
+            <?php if ($view === 'plan/today'): ?>
+                <link rel="stylesheet" href="<?= e(asset('/assets/css/day.css')) ?>">
+                <script type="module" src="<?= e(asset('/assets/js/day.js')) ?>"></script>
+            <?php endif; ?>
+        <?php endif; ?>
+        <?php if (in_array($view, ['home', 'auth/login', 'auth/institution', 'plan/today'], true)): ?>
+            <script type="module" src="<?= e(asset('/assets/js/character.js')) ?>"></script>
+            <noscript><style>[data-mascot]{display:none}.entry .login-layout,.landing .cover{grid-template-columns:1fr}</style></noscript>
+        <?php endif; ?>
+        <?php if ($school): ?>
+            <link rel="stylesheet" href="<?= e(asset('/assets/css/school.css')) ?>">
+            <script type="module" src="<?= e(asset('/assets/js/school.js')) ?>"></script>
+        <?php endif; ?>
         <?php if ($view === 'home'): ?>
             <link rel="stylesheet" href="<?= e(asset('/assets/css/landing.css')) ?>">
             <script type="module" src="<?= e(asset('/assets/js/landing.js')) ?>"></script>
@@ -46,8 +62,9 @@ $path = $base !== '' && str_starts_with($path, $base . '/') ? substr($path, strl
             <a class="entry-brand wordmark" href="<?= e(url('/')) ?>">YKS MASTER</a>
             <?php if ($view === 'home'): ?>
                 <nav class="explore" aria-label="Tanıtım">
-                    <a href="#ornek">Nasıl çalışır?</a>
+                    <a href="#ornek">Örnek günlük</a>
                     <a href="#kesfet">Özellikler</a>
+                    <a href="#okullar">Okullar için</a>
                 </nav>
                 <nav class="gate-links" aria-label="Hesap">
                     <a href="<?= e(url('/kurum')) ?>">Kurum girişi</a>
@@ -57,22 +74,23 @@ $path = $base !== '' && str_starts_with($path, $base . '/') ? substr($path, strl
                 <a class="entry-switch" href="<?= e(url($view === 'auth/login' ? '/kayit' : '/giris')) ?>"><?= $view === 'auth/login' ? 'Hesap oluştur' : 'Giriş yap' ?></a>
             <?php endif; ?>
         </div>
-        <?php elseif (Auth::hasRole('student')): ?>
-        <header class="student-head">
-            <div class="container">
-                <a class="wordmark" href="<?= e(url('/bugun')) ?>">YKS MASTER</a>
-                <div class="student-tools">
-                    <a href="<?= e(url('/yanlislar')) ?>" <?= str_starts_with($path, '/yanlislar') ? 'aria-current="page"' : '' ?>>Yanlışlar</a>
-                    <a href="<?= e(url('/kitaplik')) ?>" <?= str_starts_with($path, '/kitaplik') ? 'aria-current="page"' : '' ?>>Kitaplık</a>
-                    <a class="profile-link" href="<?= e(url('/profil')) ?>" <?= in_array($path,['/profil','/profil/hesap','/profil/kurum'],true) ? 'aria-current="page"' : '' ?>>Profil</a>
-                </div>
-                <nav class="student-nav" aria-label="Ana menü">
-                    <?php foreach (['/bugun'=>'Bugün','/gelisim'=>'Gelişim','/denemeler'=>'Denemeler','/ilerleme'=>'Konular','/gecmis'=>'Geçmiş'] as $href=>$label): ?>
-                        <a href="<?= e(url($href)) ?>" <?= $path === $href || str_starts_with($path, $href . '/') || ($href === '/bugun' && (str_starts_with($path, '/plan/') || in_array($path, ['/calisma','/gunluk'], true))) || ($href === '/gelisim' && $path === '/haftalik') || ($href === '/ilerleme' && $path === '/katalog') ? 'aria-current="page"' : '' ?>><?= e($label) ?></a>
-                    <?php endforeach; ?>
-                </nav>
+        <?php elseif ($school): ?>
+        <header class="school-header">
+            <div class="container line">
+                <a href="<?= e(url('/')) ?>">YKS MASTER<span aria-hidden="true"> /</span></a>
+                <?php if ($path === '/kurum/ornek'): ?>
+                    <a href="<?= e(url('/kurum')) ?>">Kurum girişi ↗</a>
+                <?php else: ?>
+                    <a href="<?= e(url('/kurum/panel')) ?>">Sınıflarım</a>
+                    <form method="post" action="<?= e(url('/cikis')) ?>">
+                        <input type="hidden" name="_csrf" value="<?= e(Csrf::token()) ?>">
+                        <button>Çıkış yap</button>
+                    </form>
+                <?php endif; ?>
             </div>
         </header>
+        <?php elseif ($student): ?>
+            <?php require __DIR__.'/student-header.php'; ?>
         <?php else: ?>
         <header>
             <div class="container header">

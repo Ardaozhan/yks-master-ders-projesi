@@ -4,21 +4,26 @@ use App\Core\Duration;
 $months = [1 => 'Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos',
     'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 ?>
-<div class="page-heading"><div><h1>Haftalık Özet</h1>
-<p><?= e($start->format('j') . ' ' . $months[(int) $start->format('n')]) ?> -
-    <?= e($end->format('j') . ' ' . $months[(int) $end->format('n')] . ' ' . $end->format('Y')) ?></p></div></div>
-<nav class="segments" aria-label="Rapor seçimi">
-    <a href="<?= e(url('/gelisim?gun=7')) ?>">Son 7 gün</a>
-    <a href="<?= e(url('/gelisim?gun=30')) ?>">Son 30 gün</a>
-    <a aria-current="page" href="<?= e(url('/haftalik?hafta='.$start->format('Y-m-d'))) ?>">Haftalık özet</a>
-</nav>
-<nav class="segments" aria-label="Hafta seçimi">
-    <a href="<?= e(url('/haftalik?hafta=' . $start->modify('-7 days')->format('Y-m-d'))) ?>">Önceki hafta</a>
-    <a href="<?= e(url('/haftalik?hafta=' . $start->modify('+7 days')->format('Y-m-d'))) ?>">Sonraki hafta</a>
-    <a href="<?= e(url('/haftalik')) ?>">Bu hafta</a>
-</nav>
+<div class="line page-heading">
+    <h1>Haftam</h1>
+    <nav class="segments" aria-label="Rapor seçimi">
+        <a href="<?= e(url('/gelisim?gun=7')) ?>">Son 7 gün</a>
+        <a href="<?= e(url('/gelisim?gun=30')) ?>">Son 30 gün</a>
+        <a aria-current="page" href="<?= e(url('/haftalik?hafta='.$start->format('Y-m-d'))) ?>">Haftalık özet</a>
+    </nav>
+</div>
+<div class="line week-page">
+    <nav aria-label="Hafta seçimi">
+        <a aria-label="Önceki hafta" href="<?= e(url('/haftalik?hafta='.$start->modify('-7 days')->format('Y-m-d'))) ?>">‹</a>
+        <strong><?= e($start->format('j').' '.$months[(int)$start->format('n')].' – '.$end->format('j').' '.$months[(int)$end->format('n')].' '.$end->format('Y')) ?></strong>
+        <a aria-label="Sonraki hafta" href="<?= e(url('/haftalik?hafta='.$start->modify('+7 days')->format('Y-m-d'))) ?>">›</a>
+    </nav>
+    <?php if (!$isCurrentWeek): ?><a href="<?= e(url('/haftalik')) ?>">Bu haftaya dön</a><?php endif; ?>
+</div>
+<div class="weekly-overview">
     <?php $period = $activity; require __DIR__.'/../plan/learning-summary.php'; ?>
     <?php require __DIR__.'/../plan/week.php'; ?>
+</div>
     <?php if ($totals['plans'] || $totals['actual']): ?>
         <p>
             <?php if ($totals['plans']): ?>
@@ -86,8 +91,8 @@ $months = [1 => 'Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz'
     </ul>
     </details>
     <?php endif; ?>
-<section aria-labelledby="weekly-plans-title">
-    <h2 id="weekly-plans-title">Haftanın planları</h2>
+<details class="weekly-plans"><summary>Haftanın planları</summary>
+
     <?php if (!$plans): ?>
         <p>Bu hafta için plan yok.</p>
     <?php else: ?>
@@ -113,5 +118,5 @@ $months = [1 => 'Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz'
         <?php endforeach; ?>
         </tbody></table></div>
     <?php endif; ?>
-</section>
+</details>
 <?php endif; ?>

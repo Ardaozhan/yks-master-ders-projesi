@@ -61,7 +61,7 @@ F1 şemasında önce yedek alın ve ayrı bir veritabanında geri yüklemeyi do�
 
 `/tanitim#ornek` giriş yapmadan veya oturum açıkken denenebilir. Doğru sayısını değiştirmek ve haftalık özete geçmek örnek veriyi günceller, öğrenci hesabına yazılmaz. `/kurum` danışman girişidir. [Örnek sınıf](http://127.0.0.1:8000/kurum/ornek) kurgusal kayıtlarla herkese açıktır.
 
-Hazır ajanda paketi PHP uygulamasıyla sunulur. Node.js yalnızca paketi yeniden üretmek ve test etmek için gerekir. `frontend` dizininde `npm ci`, `npm test` ve `npm run build` çalıştırın. Kaynak dosya `agenda.js`, derlenen dosya `public/assets/js/agenda.min.js`. Three.js lisansı paketle aynı dizindedir.
+Hazır ajanda paketi PHP uygulamasıyla sunulur. Node.js yalnızca paketi yeniden üretmek ve test etmek için gerekir. `frontend` dizininde `npm ci`, `npm test` ve `npm run build` çalıştırın. Günlük, tanıtım ve giriş sayfaları `public/assets/js/mascot.min.js` dosyasını paylaşır. Tanıtımda isteğe bağlı defter aynı modülden açılır. Girişte kanatlar parola alanının odağına ve görünürlük düğmesine tepki verir. 3B karakter, veri tasarrufu kapalıysa ve WebGL 2 destekleniyorsa yüklenir. Hareket azaltma tercihinde sabit kalır. Three.js lisansı paketle aynı dizindedir.
 
 ## Sayfalar ve roller
 

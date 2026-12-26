@@ -4,9 +4,15 @@
 
 Öğrenci soru, video, konu ve sınav çalışmalarını süre zorunluluğu olmadan kaydeder, gelişimini yorumlar ve tekrarını izler. Öğrenci onay verirse sınıf danışmanı katılım sonrası çalışma özetlerini izler. S7 görüşmeleri ve pilot ertelendi.
 
+## Arayüz yenilemesi · 26 Aralık 2026
+
+Öğrenci günlüğünde soru, video, konu ve deneme sayıları birlikte gösterilir. Hızlı giriş mevcut günlük doğrulamasını ve kayıt anahtarını kullanır. Günlük grafik seçili haftayı gösterir. Haftam, gelişim, denemeler, yanlış defteri ve danışmanın sınıf raporu yenilendi. Sınıf raporunda kayıt girmeyen öğrenciler filtrelenebilir.
+
+Three.js pengueni ayrı yüklenir. Hareket azaltmada sabit kalır. Veri tasarrufunda ve WebGL kullanılamadığında günlük, karakter olmadan kullanılabilir. Yerel tarayıcıda masaüstü ve mobil genişliklerde günlük, kayıt, rapor ve sınıf ekranları kontrol edildi. Bu çalışma gerçek öğrenci pilotunu veya fiziksel cihaz testini kapsamaz.
+
 - [x] SC-6 — Öğrenci dakika girmeden soru, video ve konu kaydı oluşturur, düzenler ve günlük, haftalık, geçmiş toplamlarını doğrular.
 
-**S1 teknik durumu** — [Günlük testleri](tests/LearningTest.php) ve [form davranışları](frontend/student.test.js) geçti. Görsel inceleme ve öğrenci kabulü açık.
+**S1 teknik durumu** — [Günlük testleri](tests/LearningTest.php) ve [form davranışları](frontend/student.test.js) geçti. Günlük yerel tarayıcıda kontrol edildi. Öğrenci kabulü açık.
 
 - [x] SC-7 — Öğrenci kişisel hedef ve ders hedefi belirler, kitabını veya video serisini tekilleştirir, ilerlemeyi günceller ve kaynağa bağlı geçmişi arşivleme sonrasında da görür.
 
@@ -186,7 +192,7 @@ Sayaç, tam deneme trendleri ve ileri öneriler. Kurum tarafında öğretmenin t
 
 ## Sonraki adım
 
-Kurum danışmanı için takip listesini geliştirmek, ardından ödev ve toplu deneme aktarımına ilerlemek. S7 görüşmeleri ve pilot Arda kararıyla ertelendi. Gerçek cihaz ve görsel doğrulama açık.
+Kurum danışmanı için takip listesini geliştirmek, ardından ödev ve toplu deneme aktarımına ilerlemek. S7 görüşmeleri ve pilot Arda kararıyla ertelendi. Gerçek cihaz ve öğrenci kabulü açık.
 
 <!-- proje:evidence:start -->
 ## Phase criterion evidence

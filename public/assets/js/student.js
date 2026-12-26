@@ -101,8 +101,7 @@ document.querySelectorAll('input[name="target_minutes"][type="number"], input[na
 const tools = document.querySelector('.topic-search');
 if (tools) topicSearch(tools);
 
-const picker = document.querySelector('#day-switch');
-if (picker) {
+for (const picker of document.querySelectorAll('#day-switch, .edition-account, .result-details')) {
   document.addEventListener('click', event => {
     if (!picker.contains(event.target)) picker.open = false;
   });

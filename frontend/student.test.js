@@ -202,7 +202,7 @@ test('quick entry retains form values, focuses the next field and synchronizes c
 test('keyboard escape dismisses the day picker and returns focus to its trigger', () => {
   const trigger=element();
   const picker=element({open:true, selectors:{summary:trigger}});
-  const document=element({selectors:{'#day-switch':picker},querySelectorAll:()=>[]});
+  const document=element({querySelectorAll:selector=>selector.includes('#day-switch')?[picker]:[]});
   runInNewContext(source,{document,window:element(),Event});
   picker.listeners.keydown({key:'Escape'});
   assert.equal(picker.open,false);

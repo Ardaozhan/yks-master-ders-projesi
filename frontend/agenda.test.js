@@ -31,7 +31,7 @@ function demo(options) {
   const elements = new Map();
   function querySelector(key) {
     if (!elements.has(key)) elements.set(key, {
-      value: '21', hidden: true,
+      value: '21', hidden: true, style: {}, dataset: {mascot: '/assets/js/mascot.min.js'},
       get valueAsNumber() { return Number(this.value); },
       querySelector,
       setAttribute(key, value) { this[key] = value; },
@@ -61,10 +61,14 @@ for (const [mode, opts] of Object.entries({
     const correct = get('#sample-correct');
     const button = get('#sample-report');
     assert.equal(get('#practice-dial').hidden, false);
+    assert.equal(get('#book-toggle').hidden, true);
     for (let n = 0; n <= 27; n++) {
       correct.value = String(n);
       correct.input();
       assert.equal(correct['aria-valuetext'], n + ' doğru');
+      assert.equal(get('#accuracy').textContent, '%' + Math.round(n*100/27));
+      const covered = parseFloat(get('#right-part').style.width) + parseFloat(get('#wrong-part').style.width);
+      assert.ok(Math.abs(covered - 90) < 1e-6);
       assert.equal(get('#sample-result').textContent,
         n + ' doğru · ' + (27-n) + ' yanlış · 3 boş. İşaretlenenlerde doğruluk %' + Math.round(n*100/27) + '.');
       assert.equal(get('#sample-math').textContent, '30 soru');

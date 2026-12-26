@@ -14,7 +14,7 @@ $historyUrl = static fn ($n) => url('/denemeler?'.http_build_query(['seri'=>$cho
         <div class="exam-banner">
             <div>
                 <h2>İlk denemeni ekle</h2>
-                <p>Hangi testte kaç net yaptığını gör. Bir sonraki denemende her bölümün nasıl değiştiğini karşılaştır.</p>
+                <p>Deneme türünü seç ve her testteki doğru, yanlış sayılarını gir. Netlerini hesaplayıp önceki sonuçlarınla karşılaştıralım.</p>
             </div>
             <div class="exam-start">
                 <?php foreach (ExamFormat::formats()['Genel denemeler'] as $code=>$name): ?>
