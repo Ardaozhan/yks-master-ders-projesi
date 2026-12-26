@@ -40,7 +40,9 @@ final class Validator
     {
         $errors = [];
         $passwordLength = function_exists('mb_strlen') ? mb_strlen($password, 'UTF-8') : preg_match_all('/./us', $password);
-        if ($passwordLength < 8) {
+        if (str_contains($password,"\0") || !mb_check_encoding($password,'UTF-8')) {
+            $errors['password'] = 'Parola geçersiz karakter içeriyor.';
+        } elseif ($passwordLength < 8) {
             $errors['password'] = 'Parola en az 8 karakter olmalıdır.';
         } elseif (strlen($password) > 72) {
             $errors['password'] = 'Parola en fazla 72 bayt olmalıdır.';

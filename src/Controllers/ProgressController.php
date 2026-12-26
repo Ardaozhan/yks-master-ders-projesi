@@ -38,6 +38,11 @@ final class ProgressController
             redirect($target);
         }
         (new ProgressRepository())->set((int) Auth::user()['id'], $topicId, $status);
+        if (($_SERVER['HTTP_ACCEPT'] ?? '') === 'application/json') {
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['topic_id' => $topicId, 'status' => $status], JSON_THROW_ON_ERROR);
+            return;
+        }
         Session::flash('message', 'Konu durumu güncellendi.');
         redirect($target);
     }

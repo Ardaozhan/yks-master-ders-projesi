@@ -1,5 +1,6 @@
 <?php declare(strict_types=1); ?>
 <div class="page-heading"><h1>Katalog</h1></div>
+<p>Bu liste çalışma takibi içindir. Katalogda bulamadığın konuyu <a href="<?= e(url('/gunluk?tur=topic')) ?>">günlüğüne kendi başlığınla ekleyebilirsin</a>.</p>
 <nav class="tabs segments" aria-label="Sınav türü">
     <a <?= $type === 'TYT' ? 'aria-current="page"' : '' ?> href="<?= e(url('/katalog?tur=TYT')) ?>">TYT</a>
     <a <?= $type === 'AYT' ? 'aria-current="page"' : '' ?> href="<?= e(url('/katalog?tur=AYT')) ?>">AYT</a>
@@ -39,7 +40,7 @@
         <?php else: ?>
             <ul>
                 <?php foreach ($topics as $topic): ?>
-                    <li><?= e($topic['name']) ?></li>
+                    <li><a href="<?= e(url('/gunluk?tur=questions&konu='.$topic['id'])) ?>"><?= e($topic['name']) ?> · Soru ekle</a></li>
                 <?php endforeach; ?>
             </ul>
         <?php endif; ?>

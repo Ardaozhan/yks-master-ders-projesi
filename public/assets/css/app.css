@@ -56,6 +56,8 @@ header nav form button { margin: 0; font-weight: 400; line-height: inherit; }
 .badge { display: inline-block; padding: .125rem .5rem; border: 1px solid var(--border); border-radius: 4px; font-size: .875rem; }
 .badge-in_progress { background: color-mix(in srgb, var(--accent) 18%, var(--bg)); }
 .badge-completed, .badge-done { background: color-mix(in srgb, var(--success) 12%, var(--bg)); border-color: var(--success); color: var(--success); }
+.wordmark::after {content:"";display:inline-block;width:.28em;height:.8em;background:var(--accent);transform:skew(-32deg);margin-left:.4em;}
+
 /* Forms and actions */
 form:not(.date-row):not(.search) { max-width: 560px; }
 label { display: block; margin: 1rem 0 .25rem; font-weight: 600; }
@@ -256,22 +258,10 @@ progress { width: 100%; max-width: none; }
     button:active, .button:active { transform: scale(.98); }
     header nav a::after { transition: transform 180ms ease-out; }
     .nav-indicator { transition: transform 180ms ease-out; }
-    .motion-ready main > :nth-child(-n+6) { animation: enter 220ms ease-out both; }
-    .motion-ready main > :nth-child(2) { animation-delay: 40ms; }
-    .motion-ready main > :nth-child(3) { animation-delay: 80ms; }
-    .motion-ready main > :nth-child(4) { animation-delay: 120ms; }
-    .motion-ready main > :nth-child(5) { animation-delay: 160ms; }
-    .motion-ready main > :nth-child(6) { animation-delay: 200ms; }
     .motion-ready .bar-fill { animation: grow 500ms ease-out both; transform-origin: left; }
     .motion-ready progress::-webkit-progress-value { animation: grow 500ms ease-out both; transform-origin: left; }
     .motion-ready progress::-moz-progress-bar { animation: grow 500ms ease-out both; transform-origin: left; }
-    .motion-ready .notice { animation: enter 220ms ease-out both; }
     .state-changed { animation: state-change 500ms ease-out; }
-    .motion-ready .auth-panel-intro > *, .motion-ready .auth-steps li, .motion-ready .auth-form-inner > *, .motion-ready .auth-field { animation: enter 220ms ease-out both; }
-    .motion-ready .auth-panel-intro > :nth-child(2), .motion-ready .auth-steps li:nth-child(2), .motion-ready .auth-field:nth-child(2) { animation-delay: 40ms; }
-    .motion-ready .auth-panel-intro > :nth-child(3), .motion-ready .auth-steps li:nth-child(3), .motion-ready .auth-field:nth-child(3) { animation-delay: 80ms; }
-    .motion-ready .auth-field:nth-child(4) { animation-delay: 120ms; }
-    .motion-ready .auth-field:nth-child(5) { animation-delay: 160ms; }
     @keyframes enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
     @keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
     @keyframes state-change { 50% { opacity: .65; } }

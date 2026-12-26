@@ -44,9 +44,13 @@ final class ProfileController
             Session::flash('profile_old', $data);
             redirect('/profil');
         }
-        $repo->updateProfile((int) $user['id'], $data, $password !== '' ? Auth::hash($password) : null);
+        if (!$repo->updateProfile((int)$user['id'],$data,$password!=='' ? Auth::hash($password) : null,Auth::user()['auth_version'])) {
+            Auth::logout();
+            redirect('/giris');
+        }
         if ($password !== '') {
             $attempts->clear($key, $ip);
+            $_SESSION['user']['auth_version']++;
             session_regenerate_id(true);
             unset($_SESSION['_csrf']);
         }

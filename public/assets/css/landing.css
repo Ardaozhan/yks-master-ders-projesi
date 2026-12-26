@@ -1,0 +1,84 @@
+/* A continuous cobalt spread, separated from the hands-on planner. */
+.landing {--cover:#093b9b;--punch:#ff912c;--gutter:max(5.5vw, (100vw - 96rem)/2);}
+.landing .entry-bar,.landing .cover {background:var(--cover);color:#fff;}
+.landing .entry-bar a,.cover .try-link {color:white;}
+.landing .entry-bar {position:relative;z-index:1;padding-block:1.15rem;}
+.landing .entry-bar .gate-primary {background:white;color:var(--ink);}
+.landing .entry-bar .gate-primary:hover {background:#e1edff;}
+.landing .entry-bar :focus-visible,.landing .cover :focus-visible {outline-color:#fff;}
+.landing .cover {
+    position:relative;overflow:hidden;isolation:isolate;
+    grid-template-columns:51fr 49fr;align-items:end;
+    padding:0 var(--gutter);min-height:0;
+}
+.landing .cover-text {position:relative;z-index:1;align-self:center;padding:clamp(3.2rem,6vw,7rem) 0 clamp(4.5rem,8vw,9rem);}
+.landing .cover h1 {
+    font-family:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;
+    font-size:clamp(3.3rem,6.85vw,7.65rem);font-weight:900;
+    line-height:1.03;letter-spacing:-.065em;color:white;margin-bottom:2rem;text-wrap:initial;
+}
+.landing .cover h1 span {display:inline-block;color:#ff9c42;}
+.landing .cover-text p {max-width:35ch;color:#f5f8ff;font-size:clamp(1.06rem,1.38vw,1.52rem);}
+.landing .cover-actions {align-items:center;gap:clamp(1rem,2vw,2.2rem);}
+.landing .cover-actions .entry-button {color:var(--ink);background:#fff;font-size:1.1rem;gap:1.4rem;}
+.landing .cover-actions .entry-button:hover {background:#ffe4c6;}
+.landing .try-link {display:inline-flex;align-items:center;gap:.65rem;min-height:3rem;text-decoration:none;}
+.try-link:hover {text-decoration:underline;}
+.try-link span {font-size:1.4rem;}
+.student-print {width:111%;height:auto;display:block;max-width:none;margin:1rem 0 -3px -4%;align-self:end;}
+.landing .sample-day {background:#f0f5ff;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:4vw;padding-block:clamp(3rem,6vw,6rem);}
+.sample-day h2 {max-width:13ch;}
+#practice-dial {max-width:26rem;margin-top:1.6rem;}
+#practice-dial label {display:flex;justify-content:space-between;align-items:baseline;color:var(--ink);}
+#correct-amount {color:var(--blue);font-weight:850;font-size:1.38rem;}
+#sample-correct {appearance:auto;accent-color:var(--blue);border:0;background:transparent;padding:0;margin:0;width:100%;cursor:ew-resize;}
+#practice-dial button {margin-top:.8rem;min-width:min(100%,19rem);justify-content:center;}
+#practice-dial button:hover {background:var(--ink);}
+.sample-disclaimer {display:block;margin-top:.85rem;color:#42526d;}
+.book-stage {position:relative;min-width:0;}
+.book-stage canvas {display:block;width:100%;aspect-ratio:1.28;}
+.book-stage.has-book .day-sheet {position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap;}
+#sample-result {font-size:1.08rem;color:var(--blue);font-weight:700;line-height:1.5;margin-top:1rem;}
+.has-book #sample-result {margin:0 auto;text-align:center;min-height:4.5em;}
+.landing .day-sheet {padding:clamp(1rem,3vw,3rem);background:#fff;}
+.study-story {display:grid;grid-template-columns:47fr 53fr;align-items:stretch;}
+.study-story>div {padding:clamp(3rem,7vw,8rem) var(--gutter);}
+.study-story details {border-bottom:1px solid #c8d5e6;padding:1.15rem 0;margin:0;}
+.study-story summary {font-size:1.15rem;font-weight:700;color:var(--ink);}
+.study-story details p {max-width:43ch;color:#3b4b62;line-height:1.65;margin-bottom:.25rem;}
+.study-story .entry-button {margin-top:2.1rem;width:fit-content;}
+@media(min-width:1021px) and (max-width:1270px){
+ .landing .entry-bar nav{gap:1.3rem;}
+}
+@media(max-width:1000px){
+ .landing .cover h1 {font-size:6.65vw;}
+ .landing .cover-actions {gap:.65rem;}
+ .landing .cover-actions .entry-button {gap:1rem;padding:.85rem 1rem;font-size:1rem;}
+ .student-print {width:119%;margin-left:-7%;}
+}
+@media(max-width:760px){
+ .landing {--gutter:5vw;}
+ .landing .cover,.landing .sample-day,.study-story {grid-template-columns:minmax(0,1fr);}
+ .landing .cover-text {padding:2rem 0 .25rem;}
+ .landing .cover h1 {font-size:clamp(2.55rem,12.8vw,4.8rem);margin:0 0 1.1rem;}
+ .landing .cover-text p {font-size:1.04rem;max-width:38ch;}
+ .student-print {width:min(93%,25rem);margin:.6rem auto -3px;}
+ .landing .cover-actions {gap:1.3rem;margin-top:1.25rem;}
+ .landing .cover-actions .entry-button {width:auto;min-height:3rem;gap:.6rem;padding-inline:.8rem;}
+ .landing .try-link {gap:.4rem;}
+ .landing .entry-bar {padding-block:.7rem;}
+ .sample-day h2 {max-width:18ch;}
+ .landing .sample-day {gap:1.7rem;}
+ .study-story .campus {height:clamp(14rem,67vw,25rem);}
+ .study-story .campus img {object-position:50% 62%;}
+}
+@media(max-width:355px){
+ .landing .cover-actions {gap:.6rem;}
+ .landing .cover-actions .entry-button {font-size:.93rem;gap:.45rem;}
+ .landing .try-link {font-size:.9rem;}
+}
+@media(prefers-reduced-motion:no-preference){
+ .landing .cover h1 span {animation:reveal-copy .4s .12s ease-out both;}
+ .landing .study-story details[open] p {animation:reveal-copy .24s ease-out both;}
+ html:has(.landing) {scroll-behavior:smooth;}
+}

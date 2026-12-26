@@ -28,7 +28,7 @@ final class Middleware
     private function guest(): void
     {
         if (Auth::user()) {
-            redirect(Auth::hasRole('admin') ? '/yonetim' : '/bugun');
+            redirect(Auth::home());
         }
     }
 
@@ -40,7 +40,7 @@ final class Middleware
         if ($this->api) {
             $this->error(401, 'Giriş gerekli');
         }
-        redirect('/giris');
+        redirect(str_starts_with(parse_url($requestUri, PHP_URL_PATH) ?: '/', rtrim($basePath, '/').'/kurum/') ? '/kurum' : '/giris');
     }
 
     private function role(string $role): void

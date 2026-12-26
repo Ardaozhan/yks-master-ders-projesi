@@ -13,6 +13,23 @@ if (PHP_SAPI === 'cli-server') {
     $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
     $file = realpath(__DIR__ . $path);
     if ($file && str_starts_with($file, __DIR__ . DIRECTORY_SEPARATOR) && is_file($file)) {
+        if (in_array($_SERVER['REQUEST_METHOD'], ['GET', 'HEAD'], true)
+            && preg_match('~^/assets/images/(student|campus)(-480|-840)?[.]webp$~D', $path)) {
+            header('Content-Type: image/webp');
+            header('Content-Length: ' . filesize($file));
+            header('Cache-Control: public, max-age=86400');
+            if ($_SERVER['REQUEST_METHOD'] === 'GET') readfile($file);
+            return true;
+        }
+        if (in_array($_SERVER['REQUEST_METHOD'],['GET','HEAD'],true)
+            && preg_match('~^/assets/(css|js)/[a-z0-9.-]+\.(css|js)$~D',$path,$match)
+            && ($_GET['v'] ?? '')===(string)filemtime($file)) {
+            header('Content-Type: '.($match[2]==='js' ? 'text/javascript' : 'text/css').'; charset=utf-8');
+            header('Cache-Control: public, max-age=86400');
+            header('Content-Length: '.filesize($file));
+            if ($_SERVER['REQUEST_METHOD']==='GET') readfile($file);
+            return true;
+        }
         return false;
     }
 }
@@ -37,6 +54,7 @@ if (\App\Core\Auth::user()) {
 try {
     $configFile = dirname(__DIR__) . '/config/config.php';
     $config = require (is_file($configFile) ? $configFile : dirname(__DIR__) . '/config/config.example.php');
+    \App\Core\Auth::refresh();
     $router = new Router($config['base_path']);
     require dirname(__DIR__) . '/src/routes.php';
     $route = $router->match($_SERVER['REQUEST_METHOD'], $_SERVER['REQUEST_URI']);

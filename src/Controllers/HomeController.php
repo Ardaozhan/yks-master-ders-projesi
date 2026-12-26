@@ -12,8 +12,17 @@ final class HomeController
     public function index(): void
     {
         if (Auth::user()) {
-            redirect(Auth::hasRole('admin') ? '/yonetim' : '/bugun');
+            redirect(Auth::home());
         }
-        View::render('home');
+        $this->intro();
+    }
+
+    public function intro(): void
+    {
+        $admin = Auth::hasRole('admin');
+        View::render('home', [
+            'accountPath' => Auth::user() ? Auth::home() : null,
+            'accountLabel' => $admin ? 'Yönetim' : (Auth::hasRole('advisor') ? 'Kurum paneli' : 'Günlüğüme dön'),
+        ]);
     }
 }

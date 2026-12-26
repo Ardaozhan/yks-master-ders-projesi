@@ -5,6 +5,7 @@ config.local.php
 # Dependencies
 /vendor/
 /node_modules/
+/frontend/node_modules/
 
 # Logs, uploads, cache
 *.log

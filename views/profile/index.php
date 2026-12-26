@@ -2,8 +2,10 @@
 declare(strict_types=1);
 use App\Core\Csrf;
 ?>
-<div class="page-heading"><h1>Profil</h1></div>
-<section class="card">
+<div class="account-page journal">
+<section>
+    <h1>Profil</h1>
+    <p>Hesap bilgilerini ve parolanı buradan güncelleyebilirsin.</p>
     <form method="post" action="<?= e(url('/profil')) ?>">
         <input type="hidden" name="_csrf" value="<?= e(Csrf::token()) ?>">
         <label for="full_name">Ad soyad</label>
@@ -24,6 +26,7 @@ use App\Core\Csrf;
         <span class="error" id="type-error"><?= e($errors['student_type'] ?? '') ?></span>
         <details class="password-change" <?= isset($errors['current_password']) || isset($errors['password']) ? 'open' : '' ?>>
             <summary>Parolayı değiştir</summary>
+            <p>Parola değişince diğer oturumlar kapanır ve varsa kurtarma kodun geçersiz olur.</p>
             <div class="password-change-fields">
                 <label for="current_password">Mevcut parola</label>
                 <input id="current_password" type="password" name="current_password" autocomplete="current-password"
@@ -38,3 +41,23 @@ use App\Core\Csrf;
         <button type="submit">Kaydet</button>
     </form>
 </section>
+
+<aside>
+    <h2>Kurum bağlantım</h2>
+    <p>Danışmanının davet koduyla sınıfa katıl veya paylaşımı sonlandır.</p>
+    <a href="<?= e(url('/profil/kurum')) ?>">Kurum bağlantımı yönet</a>
+    <h2>Hesap ve verilerim</h2>
+    <p>Parolanı unutursan kullanmak için bir kurtarma kodu oluştur. Verilerini indirebilir veya hesabını silebilirsin.</p>
+    <a href="<?= e(url('/profil/hesap')) ?>">Hesap ayarlarını aç</a>
+    <h2>Hedeflerim</h2>
+    <p>Üniversite, bölüm, sıralama ve ders hedeflerini güncelle.</p>
+    <a href="<?= e(url('/hedefler')) ?>">Hedeflerimi düzenle</a>
+    <h2>Çalışma düzenin</h2>
+    <p>Hedef derslerini, çalıştığın günleri ve günlük ayırabileceğin süreyi düzenle.</p>
+    <a href="<?= e(url('/tercihler')) ?>">Çalışma tercihleri</a>
+    <form method="post" action="<?= e(url('/cikis')) ?>">
+        <input type="hidden" name="_csrf" value="<?= e(\App\Core\Csrf::token()) ?>">
+        <button class="secondary">Çıkış yap</button>
+    </form>
+</aside>
+</div>

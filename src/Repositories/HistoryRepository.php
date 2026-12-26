@@ -67,14 +67,14 @@ final class HistoryRepository
 
     private function joins(): string
     {
-        return ' FROM study_plans p JOIN topics t ON t.id=p.topic_id JOIN subjects s ON s.id=t.subject_id '
-            . 'LEFT JOIN study_records r ON r.plan_id=p.id';
+        return ' FROM study_plans p LEFT JOIN topics t ON t.id=p.topic_id LEFT JOIN subjects s ON s.id=t.subject_id '
+            . 'LEFT JOIN study_records r ON r.id=(SELECT MAX(sr.id) FROM study_records sr WHERE sr.plan_id=p.id AND sr.user_id=p.user_id)';
     }
 
     private function select(): string
     {
-        return 'SELECT p.*, t.name AS topic_name, s.name AS subject_name, s.exam_type, s.id AS subject_id, '
-            . 'r.actual_minutes, r.studied_on, r.note AS record_note, r.created_at AS record_created_at, '
+        return 'SELECT p.*, COALESCE(t.name,p.title) AS topic_name, COALESCE(s.name,\'Serbest çalışma\') AS subject_name, COALESCE(s.exam_type,\'Diğer\') AS exam_type, s.id AS subject_id, '
+            . '(SELECT SUM(sr.actual_minutes) FROM study_records sr WHERE sr.plan_id=p.id AND sr.user_id=p.user_id) actual_minutes, r.studied_on, r.note AS record_note, r.created_at AS record_created_at, '
             . 'r.updated_at AS record_updated_at' . $this->joins();
     }
 }

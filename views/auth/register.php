@@ -3,10 +3,9 @@ declare(strict_types=1);
 use App\Core\Csrf;
 ?>
 <section class="auth-layout">
-    <?php $panel = 'register'; require __DIR__ . '/panel.php'; ?>
+    <?php require __DIR__ . '/panel.php'; ?>
     <div class="auth-form-column"><div class="auth-form-inner">
-    <h1>Kayıt ol</h1>
-    <p class="auth-subtitle">Birkaç bilgiyle hesabınızı oluşturun.</p>
+    <h1>Hesap oluştur</h1>
     <form method="post" action="<?= e(url('/kayit')) ?>" data-auth-form data-pending="Kaydediliyor…">
         <input type="hidden" name="_csrf" value="<?= e(Csrf::token()) ?>">
         <div class="auth-field"><label for="full_name">Ad soyad</label>
@@ -34,6 +33,5 @@ use App\Core\Csrf;
         </fieldset>
         <button type="submit">Kayıt ol</button>
     </form>
-    <p>Zaten hesabınız var mı? <a href="<?= e(url('/giris')) ?>">Giriş yapın</a>.</p>
     </div></div>
 </section>

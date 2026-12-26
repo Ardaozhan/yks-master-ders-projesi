@@ -1,24 +1,60 @@
 <?php declare(strict_types=1); ?>
-<section class="home">
-    <div class="home-intro">
-        <h1>YKS MASTER</h1>
-        <p>Çalışmalarınızı düzenlemek için başlayın.</p>
-        <p>Günlük planınızı hazırlayın, haftalık özetinizi ve konu ilerlemenizi takip edin.</p>
-        <div class="home-actions">
-            <a class="button" href="<?= e(url('/kayit')) ?>">Kayıt ol</a>
-            <a class="button secondary" href="<?= e(url('/giris')) ?>">Giriş yap</a>
+<section class="cover" aria-labelledby="hero-title">
+    <div class="cover-text">
+        <h1 id="hero-title">Bugün ne<br><span>çalıştın?</span></h1>
+        <p>TYT ve AYT çalışmalarını tek günlükte topla. Çözdüğün soruları, izlediğin videoları ve çalıştığın konuları ders ders takip et.</p>
+        <div class="cover-actions">
+            <a class="entry-button" href="<?= e(url($accountPath ?? '/kayit')) ?>"><?= $accountPath ? e($accountLabel) : 'Günlüğümü oluştur' ?></a>
+            <a class="try-link" href="#ornek">Örneği dene <span aria-hidden="true">↓</span></a>
         </div>
     </div>
-    <div class="home-preview" aria-label="Örnek günlük plan">
-        <h2>Örnek günlük plan</h2>
-        <div class="preview-row"><span>TYT Matematik</span><strong>60 dk</strong></div>
-        <div class="preview-row"><span>TYT Türkçe</span><strong>40 dk</strong></div>
-        <div class="preview-row"><span>AYT Fizik</span><strong>45 dk</strong></div>
-        <div class="preview-week" aria-label="Örnek haftalık çalışma süreleri">
-            <span>Pzt <strong>60 dk</strong></span><span>Sal <strong>45 dk</strong></span>
-            <span>Çar <strong>90 dk</strong></span><span>Per <strong>60 dk</strong></span>
-            <span>Cum <strong>75 dk</strong></span><span>Cmt <strong>120 dk</strong></span>
-            <span class="preview-current">Paz <strong>145 dk</strong></span>
+    <img class="student-print" src="<?= e(asset('/assets/images/student.webp')) ?>" srcset="<?= e(asset('/assets/images/student-480.webp')) ?> 480w, <?= e(asset('/assets/images/student-840.webp')) ?> 840w, <?= e(asset('/assets/images/student.webp')) ?> 1254w"
+        sizes="(max-width: 760px) min(84vw, 400px), (max-width: 1720px) 49vw, 835px" width="1254" height="1254" fetchpriority="high" alt="">
+</section>
+<section id="ornek" class="sample-day" aria-labelledby="sample-title">
+    <div>
+        <h2 id="sample-title">30 soru çözdün. Kaçı doğru?</h2>
+        <p>Bir matematik testinde 3 soruyu boş bıraktığını düşün. Doğru sayısını seç, işaretlediğin 27 sorudaki doğruluk oranını gör.</p>
+        <div id="practice-dial" hidden>
+            <label for="sample-correct">Doğru sayısı <output for="sample-correct" id="correct-amount">21</output></label>
+            <input type="range" id="sample-correct" min="0" max="27" value="21" step="1">
+            <button id="sample-report" type="button">Haftalık özeti gör</button>
         </div>
+        <small class="sample-disclaimer">Bu örnek hesabına kaydedilmez.</small>
+    </div>
+    <div class="book-stage">
+        <div class="day-sheet">
+            <h3 id="sample-heading">Bugünün günlüğü</h3>
+            <dl>
+                <div><dt>TYT Matematik <small>Problemler</small></dt><dd id="sample-math">30 soru</dd></div>
+                <div><dt>İzlenen video</dt><dd id="sample-video">1</dd></div>
+                <div><dt>Konu çalışması</dt><dd id="sample-topic">2</dd></div>
+            </dl>
+        </div>
+        <p id="sample-result" aria-live="polite">21 doğru · 6 yanlış · 3 boş. İşaretlenenlerde doğruluk %78.</p>
     </div>
 </section>
+<section class="study-story" id="kesfet" aria-labelledby="story-title">
+    <?php require __DIR__ . '/auth/panel.php'; ?>
+    <div>
+        <h2 id="story-title">Haftanı<br>gözden geçir.</h2>
+        <details open><summary>Son izlediğim videoyu nasıl bulurum?</summary>
+        <p>Video adını ve bağlantısını günlüğüne ekle. Geçmiş’te ders veya konu seçerek kaydı bulup videoyu yeniden aç.</p></details>
+        <details><summary>Bu hafta ne kadar ilerledim?</summary>
+        <p>Derslerine göre soru, video ve konu kayıtlarını karşılaştır. Sonuçlarını girdiğin sorularda doğru, yanlış ve boş dağılımını gör.</p></details>
+        <details><summary>Kitabımda nerede kalmıştım?</summary>
+        <p>Kitaplığında tamamladığın sayfa, test veya video sayısını güncelle. Kaynağa bağlı çalışmaları tek yerden aç.</p></details>
+        <details><summary>Denemede hangi dersten net kazandım?</summary>
+        <p>Bir TYT, AYT veya branş denemesi ekle. Aynı tür ve soru sayısındaki önceki denemene göre her bölümün net farkını gör.</p></details>
+        <details><summary>Yanlış yaptığım soruyu tekrar nasıl bulurum?</summary>
+        <p>Denemeden yanlış defterine geç. Soru fotoğrafını, hata nedenini ve istersen tekrar tarihini ekle. Yeniden çözdüğünde önceki sonuçların defterinde kalır.</p></details>
+        <details><summary>Geçen aya göre ne değişti?</summary>
+        <p>Gelişim ekranında son 7 veya 30 günü önceki dönemle karşılaştır. Doğruluğu hesaplarken hangi soruların kullanıldığını ve hangi videodan sonra soru kaydı olmadığını gör.</p></details>
+        <details><summary>Ders hedefimi nasıl takip ederim?</summary>
+        <p>Örneğin TYT matematik için haftada 100 soru hedefle. Günlüğe eklediğin soruları ve kalan sayıyı Haftalık özet bölümünde gör.</p></details>
+        <details><summary>Hangi konularım kaldı?</summary>
+        <p>Katalogdaki konuları işaretle. Tekrar çalışmak istediğin bir konuyu seçip günlük planına ekle.</p></details>
+        <a class="entry-button" href="<?= e(url($accountPath ?? '/kayit')) ?>"><?= $accountPath ? e($accountLabel) : 'İlk kaydımı ekle' ?></a>
+    </div>
+</section>
+<footer class="entry-foot"><a class="wordmark" href="<?= e(url('/')) ?>">YKS MASTER</a><a class="text-link" href="<?= e(url($accountPath ?? '/giris')) ?>"><?= $accountPath ? e($accountLabel) : 'Öğrenci girişi' ?></a></footer>

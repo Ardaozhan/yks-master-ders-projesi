@@ -17,16 +17,19 @@ final class UserRepository
     }
 
     /** Update a student's profile and optional password. */
-    public function updateProfile(int $id, array $data, ?string $hash): void
+    public function updateProfile(int $id, array $data, ?string $hash, int $version): bool
     {
         $sql = 'UPDATE users SET full_name=?, student_type=?, updated_at=CURRENT_TIMESTAMP';
         $params = [$data['full_name'], $data['student_type']];
         if ($hash !== null) {
-            $sql .= ', password_hash=?';
+            $sql .= ', password_hash=?,auth_version=auth_version+1,recovery_hash=NULL,recovery_expires=NULL';
             $params[] = $hash;
         }
         $params[] = $id;
-        Database::connection()->prepare($sql . ' WHERE id=?')->execute($params);
+        $params[] = $version;
+        $q = Database::connection()->prepare($sql . ' WHERE id=? AND auth_version=?');
+        $q->execute($params);
+        return $hash===null || $q->rowCount()>0;
     }
 
     /** Find a user by email. */

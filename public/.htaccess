@@ -3,3 +3,11 @@ RewriteEngine On
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^ index.php [L,QSA]
+<IfModule mod_headers.c>
+    <FilesMatch "^(student|campus)(-480|-840)?[.]webp$">
+        Header set Cache-Control "public, max-age=86400"
+    </FilesMatch>
+    <FilesMatch "\.(css|js)$">
+        Header set Cache-Control "public, max-age=86400" "expr=%{QUERY_STRING} =~ /^v=[0-9]+$/"
+    </FilesMatch>
+</IfModule>

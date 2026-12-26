@@ -66,8 +66,32 @@ if (is_file(dirname(__DIR__) . '/config/config.php')) {
         $repo->changeStatus($planId, $userA, ['status' => 'planned', 'actual_minutes' => '', 'note' => 'not']);
         $stmt = $db->prepare('SELECT COUNT(*) FROM study_records WHERE plan_id=?');
         $stmt->execute([$planId]);
-        check((int) $stmt->fetchColumn() === 0, 'planned removes record');
+        check((int) $stmt->fetchColumn() === 1, 'reset preserves the study record');
         check($repo->findForUser($planId, $userA)['note'] === 'edited plan', 'planned preserves plan note');
+        $sessions = new App\Repositories\StudyRepository();
+        $data['topic_id'] = $topic;
+        $data['date'] = '2026-12-27';
+        $data['target_minutes'] = 45;
+        $id = $repo->create($userA, $data);
+        $item = ['plan_id' => $id, 'date' => $data['date'], 'actual_minutes' => 10, 'note' => 'A'];
+        $key = bin2hex(random_bytes(16));
+        $first = $sessions->add($userA, $item, $key);
+        check($first === $sessions->add($userA, $item, $key), 'duplicate session ignored');
+        $sessions->add($userA, $item, bin2hex(random_bytes(16)));
+        $total = $summary->totals($userA, $data['date'], $data['date']);
+        check((int) $total['target'] === 45 && (int) $total['actual'] === 20, 'two sessions one target');
+        $move = bin2hex(random_bytes(16));
+        $next = $repo->carry($id, $userA, '2026-12-27', '2026-12-28', $move);
+        check($next === $repo->carry($id, $userA, '2026-12-27', '2026-12-28', $move), 'duplicate carry ignored');
+        $sunday = $summary->totals($userA, '2026-12-21', '2026-12-27');
+        $monday = $summary->totals($userA, '2026-12-28', '2027-01-03');
+        check((int) $sunday['target'] === 20 && (int) $sunday['actual'] === 20
+            && (int) $monday['target'] === 25 && (int) $monday['actual'] === 0, 'carry across ISO week');
+        $repo->delete($id, $userA);
+        check(count($sessions->between($userA, $data['date'], $data['date'])) === 2, 'deleting plan keeps sessions');
+        check(!$sessions->between($userB, $data['date'], $data['date']), 'session ownership');
+        $sessions->add($userA, ['date' => '2026-12-28','actual_minutes' => 15,'title' => 'Okuma','note' => ''], bin2hex(random_bytes(16)));
+        check((int) $summary->totals($userA, '2026-12-28', '2026-12-28')['actual'] === 15, 'unplanned session counted');
     } catch (Throwable $error) {
         check(false, 'plan repository transaction: ' . $error->getMessage());
     } finally {

@@ -1,0 +1,103 @@
+.student-head, .student-head + main { color:#081731; background:white; }
+.student-head .container,.line,.plan-line {display:flex; justify-content:space-between; align-items:center; gap:.7rem;}
+.student-head .container { min-height:4rem; }
+.student-head a,.journal a,.plan-line {font-weight:700;text-decoration:none;}
+.student-head a:hover,.journal a:hover {text-decoration:underline;}
+.student-head .wordmark {color:#081731;font-size:1.4rem;letter-spacing:-.05em;font-weight:950;}
+.student-nav {order:1;position:static;gap:1.4rem;margin:auto;}
+.student-head .student-nav a {color:#081731;background:transparent;font-size:1.05rem;padding:0;min-height:3.5rem;}
+.student-nav a[aria-current] {color:var(--primary);font-weight:850;}
+.student-head .student-nav a[aria-current]::after {display:block;left:0;right:0;bottom:.42rem;height:3px;transform:rotate(-3deg);background:var(--accent);}
+.student-head + main {padding-top:1rem;}
+.student-head + main :focus-visible, .student-head a:focus-visible {outline:3px solid var(--primary);outline-offset:3px;}
+.journal {overflow-wrap:anywhere;}
+.school .invite-code {display:block;font:700 clamp(1rem,3vw,1.6rem)/1.6 monospace;user-select:all;color:var(--primary-dark);}
+.school .table-wrap {max-width:100%;}
+.school th,.school td {text-align:right;white-space:nowrap;}
+.school tr > :first-child {text-align:left;white-space:normal;min-width:10rem;}
+.school tbody th {background:var(--bg);}
+.school tbody tr:focus-within td,.school tbody tr:hover td {background:var(--surface);}
+.school .line > *, .school details {min-width:0;max-width:100%;}
+.school .plan-line {flex-wrap:wrap;}
+.school summary,.school td a,.school th a {display:inline-block;padding:.75rem 0;}
+.school summary {display:list-item;}
+@media(max-width:700px) {
+ .school tr > :first-child {min-width:8rem;position:sticky;left:0;}
+ .school th,.school td {padding:.6rem;}
+ .school form button {width:100%;}
+}
+.journal h1,.journal h2,.journal b {font-weight:850;letter-spacing:-.035em;}
+.journal h1 {font-size:clamp(2.35rem,5vw,3.2rem);}
+.line {flex-wrap:wrap;}
+.agenda .line h1,.agenda .line h2 {margin:0;}
+.date-heading a,.plan-line {color:inherit;}
+.agenda-list h2 {font-size:1.8rem;}
+.agenda-list .line {font-size:1.08rem;}
+.plan-line {padding:.95rem 0;border-bottom:1px solid #ccd4df;text-decoration:none;font-size:1.12rem;overflow-wrap:anywhere;}
+.plan-line small {display:block;font-weight:500;font-size:.92rem;}
+.plan-line b {font-size:1.22rem;}
+.plan-line strong {flex-shrink:0;}
+.manage,.agenda .intro,.plan-tools {padding:1rem 0;margin:0;border-bottom:1px solid #ccd4df;}
+.manage summary {font-size:1rem;}
+.agenda nav {margin:1.25rem 0;}
+.agenda .date-row label {margin:0;}
+.journal fieldset {border:0;padding:1rem 0;margin:0;min-width:0;}
+.journal legend {font-size:1.2rem;font-weight:750;}
+.choice-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(10rem,1fr));gap:.5rem;}
+.choice {display:flex;align-items:center;gap:.6rem;min-height:44px;}
+.choice input[type=checkbox] {width:1.25rem;min-height:1.25rem;accent-color:var(--primary);}
+@media(max-width:780px){
+ .student-head .container {min-height:3.3rem;}
+ .student-head + main {padding: .6rem 0 6rem;}
+ .student-head .student-nav {flex-direction:row;flex-wrap:nowrap;align-items:center;position:fixed;inset:auto 0 0 0;display:flex;justify-content:space-around;gap:.4rem;z-index:10;background:white;padding:0 .6rem env(safe-area-inset-bottom);border-top:1px solid #e1e6ee;}
+ .student-head .student-nav a {width:auto;font-size:1rem;min-height:3.45rem;}
+ .agenda-list {padding-top:1rem;}
+ .agenda .date-heading a {font-size:.98rem;}
+ .journal .date-heading h1 {font-size:clamp(1.9rem,9.7vw,2.4rem);}
+ .agenda .plan-line {padding:.72rem 0;}
+ .student-head + main * {scroll-margin-bottom:5rem;}
+}
+@media(max-width:350px){
+ .student-head .student-nav a {font-size:.89rem;}
+ .agenda-list .line {font-size:1rem;}
+}
+
+.account-page {display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:8vw;}
+.account-page aside {align-self:start;background:#edf4ff;padding:clamp(1.3rem,3vw,3rem);}
+.account-page aside form {margin-top:1.5rem;}
+.account-page aside h2 {font-size:1.8rem;margin:0;}
+.account-page p {color:#354962;max-width:48ch;}
+.subject-links {display:flex;flex-wrap:wrap;gap:.25rem 1rem;padding:1rem 0;}
+.subject-links a {padding:.5rem 0;}
+.subject-links a[aria-current],.journal .segments [aria-current] {color:#091b38;text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:.4rem;text-decoration-thickness:3px;}
+.journal.school .segments a[aria-current="page"] {color:var(--bg);text-decoration-color:currentColor;}
+.journal form button + a {display:inline-block;padding:.6rem 1rem;}
+.journal form input,.journal form select,.journal form textarea {border-color:#899cb4;}
+.student-head + main .page-heading h1 {font-size:clamp(2rem,3vw,3rem);letter-spacing:-.05em;font-weight:820;}
+.student-head + main .card {border:none;padding:0;}
+.student-head + main .stats > div {border:0;border-radius:0;background:#eff5fc;}
+.student-head + main .topic-list {border:0;}
+.student-head + main .topic-row {padding-inline:0;}
+.student-head + main .topic-row h2 {font-size:1.12rem;}
+.student-head + main .table-wrap {border-radius:0;}
+@media(max-width:780px){.account-page{grid-template-columns:1fr;gap:2.4rem;}}
+
+.date-heading {position:relative;margin-bottom:1.1rem;}
+.day-switch {margin:0;}
+.day-switch summary {font-size:1rem;color:var(--ink,#081731);padding:.65rem 0;}
+.day-switch-body {position:absolute;inset:100% 0 auto auto;background:white;z-index:4;padding:0 1.2rem 1.2rem;width:min(26rem,100%);border-bottom:3px solid #174a8b;}
+.day-switch-body .date-row {justify-content:space-between;}
+.agenda .intro-preferences {margin:0;padding:1rem 0;}
+.agenda .intro-preferences summary {font-weight:550;}
+.agenda .intro {justify-content:flex-start;}
+@media(max-width:780px){
+    .agenda .day-switch-body {width:100%;padding-inline:0;}
+    .agenda .date-heading {margin-bottom:.55rem;}
+}
+
+.journal.compact-form,.journal:has(>form[action$="/calisma"]),.journal:has(>form[action$="/tercihler"]) {max-width:35rem;margin:1.6rem auto;}
+.journal.compact-form .segments {margin:0 0 1.25rem;display:flex;flex-wrap:wrap;gap:1.25rem;}
+.journal.compact-form .segments a {padding:.5rem 0;background:none;border:0;color:var(--primary-dark);}
+.compact-form .segments a[aria-current] {text-decoration:underline;text-underline-offset:.4rem;text-decoration-color:var(--accent);}
+.compact-form form>button {padding-inline:2rem;}
+.compact-form input,.compact-form select {min-height:3rem;}

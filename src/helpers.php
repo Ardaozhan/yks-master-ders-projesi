@@ -12,6 +12,12 @@ function url(string $path): string
     return rtrim($GLOBALS['config']['base_path'], '/') . $path;
 }
 
+function asset(string $path): string
+{
+    $file = dirname(__DIR__).'/public'.$path;
+    return url($path).(is_file($file) ? '?v='.filemtime($file) : '');
+}
+
 function redirect(string $path): never
 {
     header('Location: ' . url($path));

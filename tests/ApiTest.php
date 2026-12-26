@@ -7,7 +7,7 @@ if (!function_exists('curl_init') || !is_file(dirname(__DIR__) . '/config/config
     return;
 }
 
-function apiRequest(string $path, string $method = 'GET', ?string $body = null, array $headers = []): array
+function apiRequest(string $path, string $method = 'GET', string|array|null $body = null, array $headers = []): array
 {
     global $apiCookie;
     $curl = curl_init('http://localhost:8000' . $path);
@@ -88,15 +88,20 @@ try {
     check(apiRequest('/api/plans/' . $planId, 'PUT', json_encode($data), $headers)[0] === 200, 'API update');
     check(apiRequest('/api/plans/' . $planId, 'DELETE', null, $headers)[0] === 204, 'API delete');
     check(apiRequest('/api/plans/' . $planId)[0] === 404, 'API deleted plan');
-    $db->prepare("UPDATE users SET role='admin' WHERE id=?")->execute([$id]);
     apiRequest('/cikis', 'POST', http_build_query(['_csrf' => $token]));
+    [, , $html] = apiRequest('/giris');
+    check(str_contains($html, 'Çıkış yaptınız.') && str_contains($html, 'Yeniden giriş yap'), 'dedicated logout screen');
+    check(apiRequest('/api/plans')[0] === 401, 'old session cannot read after logout');
+    $db->prepare("UPDATE users SET role='admin' WHERE id=?")->execute([$id]);
     [, , $html] = apiRequest('/giris');
     preg_match('/name="_csrf" value="([^"]+)"/', $html, $match);
     check(!empty($match[1]) && $match[1] !== $token, 'csrf rotates on logout');
-    check(str_contains($html, 'Çıkış yaptınız.'), 'logout flash survives');
     apiRequest('/giris', 'POST', http_build_query(['_csrf' => $match[1] ?? '', 'email' => $email,
         'password' => 'Password123']));
     check(apiRequest('/api/plans')[0] === 403, 'API student role required');
+    check(apiRequest('/api/v1/session')[0]===403 && apiRequest('/profil/hesap')[0]===403,'account and journal require student role');
+    $db->prepare("UPDATE users SET role='student' WHERE id=?")->execute([$id]);
+    check(apiRequest('/api/v1/session')[0]===401,'role change independently invalidates existing session');
 } finally {
     foreach ([$id, $otherId] as $userId) {
         if (!$userId) {

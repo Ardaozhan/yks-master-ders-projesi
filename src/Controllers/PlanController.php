@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
-use App\Core\{Auth, PlanValidator, Session, View};
-use App\Repositories\{PlanRepository, SubjectRepository, TopicRepository};
+use App\Core\{Auth, PlanValidator, Session, View, Week};
+use App\Repositories\{ExamRepository, GoalRepository, MistakeRepository, PlanRepository, StudyRepository, SummaryRepository, TopicRepository};
 use DateTimeImmutable;
 
 final class PlanController
@@ -20,10 +20,23 @@ final class PlanController
         }
         $day = new DateTimeImmutable($date);
         $plans = (new PlanRepository())->forDate($this->userId(), $date);
+        $study = new StudyRepository();
+        [$start, $end] = Week::range($date);
+        $activity = (new SummaryRepository())->dailyActivity(
+            $this->userId(),
+            (int) $start->format('Y') < 1000 ? '1000-01-01' : $start->format('Y-m-d'),
+            (int) $end->format('Y') > 9999 ? '9999-12-31' : $end->format('Y-m-d')
+        );
+        $records = $study->between($this->userId(), $date, $date);
+        $prefs = $study->preferences($this->userId());
+        $goal = (new GoalRepository())->profile($this->userId());
         $totals = PlanRepository::dailyTotals($plans);
+        $totals['actual'] = array_sum(array_column($records, 'actual_minutes'));
         $errors = Session::pull('status_errors', []);
         $old = Session::pull('status_old', []);
-        View::render('plan/today', compact('date', 'day', 'plans', 'totals', 'errors', 'old'));
+        $exams = (new ExamRepository())->forDates($this->userId(), $date, $date);
+        $due = $date === date('Y-m-d') ? (new MistakeRepository())->counts($this->userId())['due'] : 0;
+        View::render('plan/today', compact('due', 'exams', 'goal', 'date', 'day', 'start', 'activity', 'plans', 'totals', 'records', 'prefs', 'errors', 'old'));
     }
 
     /** Display the new plan form. */
@@ -55,6 +68,10 @@ final class PlanController
     public function delete(): void
     {
         $plan = $this->owned($this->id($_POST));
+        if (input('confirm') !== 'yes') {
+            View::render('plan/confirm', ['title'=>'Planı sil', 'plan'=>$plan]);
+            return;
+        }
         if (!(new PlanRepository())->delete((int) $plan['id'], $this->userId())) {
             $this->notFound();
         }
@@ -74,40 +91,53 @@ final class PlanController
             Session::flash('status_old', $data + ['id' => $plan['id']]);
             redirect('/bugun?tarih=' . rawurlencode($plan['plan_date']));
         }
-        if (!(new PlanRepository())->changeStatus((int) $plan['id'], $this->userId(), $data)) {
+        try {
+            $changed = (new PlanRepository())->changeStatus((int) $plan['id'], $this->userId(), $data);
+        } catch (\DomainException $e) {
+            Session::flash('message', $e->getMessage());
+            redirect('/bugun?tarih=' . $plan['plan_date']);
+        }
+        if (!$changed) {
             $this->notFound();
         }
-        Session::flash('message', 'Çalışma durumu güncellendi.');
-        redirect('/bugun?tarih=' . rawurlencode($plan['plan_date']));
+        $started = $data['status'] === 'in_progress';
+        Session::flash('message', $started ? 'Çalışmaya başladın. Bitirdiğinde süreni ekle.' : 'Çalışma durumu güncellendi.');
+        redirect('/bugun?tarih=' . rawurlencode($plan['plan_date']) . ($started ? '&plan=' . (int) $plan['id'] : ''));
     }
 
     private function save(?array $plan): void
     {
         $data = [
-            'date' => input('date'), 'type' => input('type'), 'subject_id' => input('subject_id'),
+            'date' => input('date'), 'type' => input('type'), 'title' => input('title'),
+            'request_key' => input('request_key') ?: null, 'subject_id' => input('subject_id'),
             'topic_id' => input('topic_id'), 'target_minutes' => input('target_minutes'), 'note' => input('note'),
         ];
-        $errors = (new PlanValidator())->plan($data);
         $repo = new PlanRepository();
-        $topicId = filter_var($data['topic_id'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-        $subjectId = filter_var($data['subject_id'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-        $sameTopic = $topicId !== false && $subjectId !== false && $plan && (int) $plan['topic_id'] === $topicId
-            && (int) $plan['subject_id'] === $subjectId && $plan['exam_type'] === $data['type'];
-        if ($topicId === false || $subjectId === false || (!$sameTopic && !$repo->activeTopic($topicId, $subjectId, $data['type']))) {
-            $errors['topic_id'] = 'Geçerli bir ders ve konu seçin.';
+        if (input('catalog') === '1') {
+            $data['subject_id'] = $plan && (string) $plan['topic_id'] === $data['topic_id'] ? $plan['subject_id'] : null;
+            foreach ((new TopicRepository())->catalog($data['type']) as $row) {
+                if ((string) $row['id'] === $data['topic_id']) {
+                    $data['subject_id'] = $row['subject_id'];
+                    break;
+                }
+            }
         }
+        $errors = (new PlanValidator())->prepare($data, $plan);
         if ($errors) {
             Session::flash('plan_errors', $errors);
             Session::flash('plan_old', $data);
             redirect($plan ? '/plan/duzenle?id=' . $plan['id'] : '/plan/yeni');
         }
-        $data['topic_id'] = $topicId;
-        $data['subject_id'] = $subjectId;
         if ($plan && !$repo->update((int) $plan['id'], $this->userId(), $data)) {
             $this->notFound();
         }
         if (!$plan) {
-            $repo->create($this->userId(), $data);
+            try {
+                $repo->create($this->userId(), $data);
+            } catch (\DomainException $e) {
+                Session::flash('message', $e->getMessage());
+                redirect('/bugun');
+            }
         }
         Session::flash('message', $plan ? 'Plan güncellendi.' : 'Plan oluşturuldu.');
         redirect('/bugun?tarih=' . rawurlencode($data['date']));
@@ -117,17 +147,23 @@ final class PlanController
     {
         $old = Session::pull('plan_old', []);
         $errors = Session::pull('plan_errors', []);
-        $type = $old['type'] ?? (is_string($_GET['tur'] ?? null) ? $_GET['tur'] : ($plan['exam_type'] ?? 'TYT'));
-        $type = in_array($type, ['TYT', 'AYT'], true) ? $type : 'TYT';
-        $subjectId = filter_var($old['subject_id'] ?? (($plan && $plan['exam_type'] === $type) ? $plan['subject_id'] : null), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 0;
-        $subjects = (new SubjectRepository())->search($type, '');
-        $topics = $subjectId ? (new TopicRepository())->forSubject($subjectId) : [];
+        $type = $old['type'] ?? (is_string($_GET['tur'] ?? null) ? $_GET['tur'] : ($plan ? ($plan['exam_type'] ?? 'free') : 'TYT'));
+        $type = in_array($type, ['TYT', 'AYT', 'free'], true) ? $type : 'TYT';
+        $groups = [];
+        $activeIds = [];
+        foreach ((new TopicRepository())->catalog($type) as $topic) {
+            $groups[$topic['subject']][] = $topic;
+            $activeIds[] = (int) $topic['id'];
+        }
+        if (!$old && isset($_GET['konu'])) {
+            $old['topic_id'] = filter_var($_GET['konu'], FILTER_VALIDATE_INT) ?: 0;
+        }
         $requestedDate = is_string($_GET['tarih'] ?? null) ? $_GET['tarih'] : date('Y-m-d');
         if (isset((new PlanValidator())->plan(['date' => $requestedDate, 'target_minutes' => 5])['date'])) {
             $requestedDate = date('Y-m-d');
         }
-        $date = $old['date'] ?? ($plan['plan_date'] ?? $requestedDate);
-        View::render('plan/form', compact('plan', 'old', 'errors', 'type', 'subjects', 'topics', 'subjectId', 'date'));
+        $date = $old['date'] ?? (isset($_GET['tarih']) ? $requestedDate : ($plan['plan_date'] ?? $requestedDate));
+        View::render('plan/form', compact('plan', 'old', 'errors', 'type', 'groups', 'activeIds', 'date'));
     }
 
     private function id(array $source): int

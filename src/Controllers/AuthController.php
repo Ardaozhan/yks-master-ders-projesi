@@ -50,51 +50,66 @@ final class AuthController
             }
             $this->fail('register', ['email' => 'Bu e-posta kullanılıyor.'], $data);
         }
-        Session::flash('message', 'Kaydınız oluşturuldu. Giriş yapabilirsiniz.');
+        Session::flash('message', 'Kaydınız oluşturuldu. Giriş yapabilirsiniz. Profilinden tek kullanımlık kurtarma kodunu almayı unutma.');
         redirect('/giris');
     }
 
-    /** Display and process login. */
-    public function login(): void
+    public function institution(): void
+    {
+        $this->login('institution');
+    }
+
+    /** Both entry points share password checks and throttling. */
+    public function login(string $form = 'login'): void
     {
         if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-            $this->form('login');
+            $this->form($form);
             return;
         }
         $data = ['email' => input('email')];
         $email = strtolower(trim($data['email']));
         if (strlen($email) > 254 || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $this->fail('login', ['general' => 'E-posta veya parola hatalı'], $data);
+            $this->fail($form, ['general' => 'E-posta veya parola hatalı'], $data);
         }
         $ip = $_SERVER['REMOTE_ADDR'];
         $attempts = new LoginAttemptRepository();
         if ($attempts->recentFailures($email, $ip, self::LOGIN_WINDOW_SECONDS) >= self::LOGIN_PAIR_LIMIT
             || $attempts->recentFailuresForEmail($email, self::LOGIN_WINDOW_SECONDS) >= self::LOGIN_EMAIL_LIMIT
             || $attempts->recentFailuresForIp($ip, self::LOGIN_WINDOW_SECONDS) >= self::LOGIN_IP_LIMIT) {
-            $this->fail('login', ['general' => 'Çok fazla deneme. Lütfen 15 dakika sonra tekrar deneyin.'], $data);
+            $this->fail($form, ['general' => 'Çok fazla deneme. Lütfen 15 dakika sonra tekrar deneyin.'], $data);
         }
         $user = (new UserRepository())->findByEmail($data['email']);
         $valid = Auth::verify(rawInput('password'), $user['password_hash'] ?? self::DUMMY_HASH);
-        if (!$user || !$valid) {
+        if (!$user || !$valid || (($form === 'institution') !== ($user['role'] === 'advisor'))
+            || ($user['role'] === 'advisor' && !Auth::activeAdvisor((int)$user['id']))) {
             $attempts->recordFailure($email, $ip);
-            $this->fail('login', ['general' => 'E-posta veya parola hatalı'], $data);
+            $this->fail($form, ['general' => 'E-posta veya parola hatalı'], $data);
         }
         $attempts->clear($email, $ip);
         Auth::login($user);
-        redirect($user['role'] === 'admin' ? '/yonetim' : '/bugun');
+        redirect(Auth::home());
     }
 
     /** End the current user's session. */
     public function logout(): void
     {
+        $advisor = Auth::hasRole('advisor');
         Auth::logout();
-        Session::flash('message', 'Çıkış yaptınız.');
+        if ($advisor) {
+            Session::flash('message', 'Kurum hesabından çıkış yaptınız.');
+            redirect('/kurum');
+        }
+        Session::flash('signed_out', true);
         redirect('/giris');
     }
 
     private function form(string $name): void
     {
-        View::render('auth/' . $name, ['errors' => Session::pull('errors', []), 'old' => Session::pull('old', [])]);
+        if ($name === 'login' && Session::pull('signed_out', false)) {
+            View::render('auth/logout', ['title' => 'Çıkış yapıldı']);
+            return;
+        }
+        View::render('auth/' . $name, ['title'=>$name === 'institution' ? 'Kurum girişi' : null, 'errors' => Session::pull('errors', []), 'old' => Session::pull('old', [])]);
     }
 
     private function fail(string $form, array $errors, array $old): never
@@ -102,6 +117,6 @@ final class AuthController
         unset($old['password']);
         Session::flash('errors', $errors);
         Session::flash('old', $old);
-        redirect($form === 'login' ? '/giris' : '/kayit');
+        redirect(match ($form) { 'institution'=>'/kurum', 'login'=>'/giris', default=>'/kayit' });
     }
 }

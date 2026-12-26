@@ -63,8 +63,8 @@ function addPlan(PDO $db, int $userId, array $topics, string $date, string $stat
         return false;
     }
     $actual = $status === 'completed' ? (int) round($target * mt_rand(80, 120) / 100) : mt_rand(10, $target);
-    $record = $db->prepare('INSERT INTO study_records (plan_id, actual_minutes, studied_on) VALUES (?, ?, ?)');
-    $record->execute([(int) $db->lastInsertId(), $actual, $date]);
+    $record = $db->prepare('INSERT INTO study_records (user_id, topic_id, plan_id, actual_minutes, studied_on) VALUES (?, ?, ?, ?, ?)');
+    $record->execute([$userId, $topicId, (int) $db->lastInsertId(), $actual, $date]);
     return true;
 }
 

@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Repositories;
 
 use App\Core\Database;
-use Throwable;
+use App\Core\StudyWrite;
+use DomainException;
+use PDO;
 
 final class PlanRepository
 {
@@ -57,154 +59,102 @@ final class PlanRepository
         return (bool) $stmt->fetch();
     }
 
-    /** Create a student's plan and optional note atomically. */
     public function create(int $userId, array $data): int
     {
-        $db = Database::connection();
-        $nested = $this->begin();
-        try {
-            $sql = 'INSERT INTO study_plans (user_id, topic_id, plan_date, target_minutes, note) VALUES (?, ?, ?, ?, ?)';
-            $stmt = $db->prepare($sql);
-            $stmt->execute([$userId, $data['topic_id'], $data['date'], $data['target_minutes'], $data['note']]);
-            $id = (int) $db->lastInsertId();
-            $this->commit($nested);
-            return $id;
-        } catch (Throwable $error) {
-            $this->rollback($nested);
-            throw $error;
-        }
+        return StudyWrite::run($userId, 'plan', $data['request_key'] ?? null,
+            fn (PDO $db) => $this->insert($db, $userId, $data));
     }
 
-    /** Update an owned plan and its note atomically. */
+    private function insert(PDO $db, int $user, array $data): int
+    {
+        $db->prepare('INSERT INTO study_plans (user_id,topic_id,title,plan_date,target_minutes,note) VALUES (?,?,?,?,?,?)')
+            ->execute([$user, $data['topic_id'], $data['title'] ?? null, $data['date'], $data['target_minutes'], $data['note']]);
+        return (int) $db->lastInsertId();
+    }
+
     public function update(int $id, int $userId, array $data): int
     {
-        $db = Database::connection();
-        $nested = $this->begin();
-        try {
-            $plan = $this->lock($id, $userId);
-            if (!$plan) {
-                $this->rollback($nested);
+        return StudyWrite::run($userId, 'update', null, function (PDO $db) use ($id, $userId, $data) {
+            if (!$this->findForUser($id, $userId)) {
                 return 0;
             }
-            $sql = 'UPDATE study_plans SET topic_id=?, plan_date=?, target_minutes=?, note=?, '
-                . 'updated_at=CURRENT_TIMESTAMP WHERE id=? AND user_id=?';
-            $stmt = $db->prepare($sql);
-            $stmt->execute([$data['topic_id'], $data['date'], $data['target_minutes'], $data['note'], $id, $userId]);
-            if ($plan['status'] !== 'planned') {
-                $this->record($id, $userId, $plan['actual_minutes'], $plan['record_note'] ?? '');
-            }
-            $this->commit($nested);
+            $db->prepare('UPDATE study_plans SET topic_id=?,title=?,plan_date=?,target_minutes=?,note=? WHERE id=? AND user_id=?')
+                ->execute([$data['topic_id'], $data['title'] ?? null, $data['date'], $data['target_minutes'], $data['note'], $id, $userId]);
             return 1;
-        } catch (Throwable $error) {
-            $this->rollback($nested);
-            throw $error;
-        }
+        });
     }
 
-    /** Update an owned plan's status and record atomically. */
+    /** Legacy PATCH replaces one duration. Never flatten multiple distinct sessions. */
     public function changeStatus(int $id, int $userId, array $data): int
     {
-        $db = Database::connection();
-        $nested = $this->begin();
-        try {
-            if (!$this->lock($id, $userId)) {
-                $this->rollback($nested);
+        return StudyWrite::run($userId, 'status', null, function (PDO $db) use ($id, $userId, $data) {
+            $plan = $this->findForUser($id, $userId);
+            if (!$plan) {
                 return 0;
             }
-            $sql = 'UPDATE study_plans SET status=?, updated_at=CURRENT_TIMESTAMP WHERE id=? AND user_id=?';
-            $stmt = $db->prepare($sql);
-            $stmt->execute([$data['status'], $id, $userId]);
-            if ($data['status'] === 'planned') {
-                $sql = 'DELETE r FROM study_records r JOIN study_plans p ON p.id=r.plan_id WHERE p.id=? AND p.user_id=?';
-                $db->prepare($sql)->execute([$id, $userId]);
-            } else {
-                $actual = $data['actual_minutes'] === '' ? null : (int) $data['actual_minutes'];
-                $this->record($id, $userId, $actual, $data['note']);
+            $db->prepare('UPDATE study_plans SET status=? WHERE id=? AND user_id=?')
+                ->execute([$data['status'], $id, $userId]);
+            if ($data['status'] === 'planned' || ($data['actual_minutes'] === '' && $data['note'] === '')) {
+                return 1;
             }
-            $this->commit($nested);
+            $minutes = $data['actual_minutes'] === '' ? $plan['actual_minutes'] : (int) $data['actual_minutes'];
+            if ((int) $plan['sessions'] > 1) {
+                if ((int) $minutes !== (int) $plan['actual_minutes'] || ($plan['record_note'] ?? '') !== $data['note']) {
+                    throw new DomainException('Birden çok çalışma var. Her kaydı kendi gününden düzenleyin.');
+                }
+            } elseif ($plan['sessions']) {
+                $db->prepare('UPDATE study_records SET actual_minutes=?,note=? WHERE plan_id=? AND user_id=?')
+                    ->execute([$minutes, $data['note'], $id, $userId]);
+            } else {
+                $db->prepare('INSERT INTO study_records (user_id,plan_id,topic_id,title,actual_minutes,studied_on,note)
+                    VALUES (?,?,?,?,?,?,?)')->execute([$userId, $id, $plan['topic_id'], $plan['title'], $minutes,
+                        $plan['plan_date'], $data['note']]);
+            }
             return 1;
-        } catch (Throwable $error) {
-            $this->rollback($nested);
-            throw $error;
-        }
+        });
     }
 
-    /** Delete an owned plan and its record atomically. */
+    public function carry(int $id, int $user, string $from, string $to, string $key): int
+    {
+        return StudyWrite::run($user, 'carry', $key, function (PDO $db) use ($id, $user, $from, $to) {
+            $plan = $this->findForUser($id, $user);
+            if (!$plan || $plan['plan_date'] !== $from || $to <= $from || $plan['status'] === 'completed') {
+                throw new DomainException('Plan değişti. Günü yenileyip yeniden deneyin.');
+            }
+            $spent = (int) $plan['actual_minutes'];
+            $remaining = (int) $plan['target_minutes'] - $spent;
+            if ($remaining <= 0) {
+                throw new DomainException('Taşınacak süre kalmadı.');
+            }
+            if (!$spent) {
+                $db->prepare('UPDATE study_plans SET plan_date=? WHERE id=? AND user_id=?')->execute([$to, $id, $user]);
+                return $id;
+            }
+            $db->prepare("UPDATE study_plans SET target_minutes=?,status='completed' WHERE id=? AND user_id=?")
+                ->execute([$spent, $id, $user]);
+            return $this->insert($db, $user, ['topic_id'=>$plan['topic_id'], 'title'=>$plan['title'],
+                'date'=>$to, 'target_minutes'=>$remaining, 'note'=>$plan['note']]);
+        });
+    }
+
+    /** The foreign key detaches sessions while retaining their own student, topic and date. */
     public function delete(int $id, int $userId): int
     {
-        $db = Database::connection();
-        $nested = $this->begin();
-        try {
-            if (!$this->lock($id, $userId)) {
-                $this->rollback($nested);
-                return 0;
-            }
-            $sql = 'DELETE r FROM study_records r JOIN study_plans p ON p.id=r.plan_id WHERE p.id=? AND p.user_id=?';
-            $stmt = $db->prepare($sql);
-            $stmt->execute([$id, $userId]);
-            $stmt = $db->prepare('DELETE FROM study_plans WHERE id=? AND user_id=?');
-            $stmt->execute([$id, $userId]);
-            $count = $stmt->rowCount();
-            $this->commit($nested);
-            return $count;
-        } catch (Throwable $error) {
-            $this->rollback($nested);
-            throw $error;
-        }
+        return StudyWrite::run($userId, 'delete', null, function (PDO $db) use ($id, $userId) {
+            $q = $db->prepare('DELETE FROM study_plans WHERE id=? AND user_id=?');
+            $q->execute([$id, $userId]);
+            return $q->rowCount();
+        });
     }
 
     private function select(): string
     {
-        return 'SELECT p.*, t.name AS topic_name, s.name AS subject_name, s.exam_type, s.id AS subject_id, '
-            . 'r.actual_minutes, r.note AS record_note FROM study_plans p JOIN topics t ON t.id=p.topic_id '
-            . 'JOIN subjects s ON s.id=t.subject_id LEFT JOIN study_records r ON r.plan_id=p.id';
-    }
-
-    private function lock(int $id, int $userId): ?array
-    {
-        $stmt = Database::connection()->prepare($this->select() . ' WHERE p.id=? AND p.user_id=? FOR UPDATE');
-        $stmt->execute([$id, $userId]);
-        return $stmt->fetch() ?: null;
-    }
-
-    private function record(int $id, int $userId, ?int $actual, string $note): void
-    {
-        $sql = 'INSERT INTO study_records (plan_id, actual_minutes, studied_on, note) '
-            . 'SELECT p.id, ?, p.plan_date, ? FROM study_plans p WHERE p.id=? AND p.user_id=? '
-            . 'ON DUPLICATE KEY UPDATE actual_minutes=VALUES(actual_minutes), studied_on=VALUES(studied_on), '
-            . 'note=VALUES(note), updated_at=CURRENT_TIMESTAMP';
-        $stmt = Database::connection()->prepare($sql);
-        $stmt->execute([$actual, $note === '' ? null : $note, $id, $userId]);
-    }
-
-    private function begin(): bool
-    {
-        $db = Database::connection();
-        if ($db->inTransaction()) {
-            $db->exec('SAVEPOINT plan_write');
-            return true;
-        }
-        $db->beginTransaction();
-        return false;
-    }
-
-    private function commit(bool $nested): void
-    {
-        $db = Database::connection();
-        if ($nested) {
-            $db->exec('RELEASE SAVEPOINT plan_write');
-        } else {
-            $db->commit();
-        }
-    }
-
-    private function rollback(bool $nested): void
-    {
-        $db = Database::connection();
-        if ($nested) {
-            $db->exec('ROLLBACK TO SAVEPOINT plan_write');
-        } else {
-            $db->rollBack();
-        }
+        return "SELECT p.*, COALESCE(t.name,p.title) AS topic_name, COALESCE(s.name,'Serbest çalışma') AS subject_name,
+            s.exam_type, s.id AS subject_id,
+            (SELECT SUM(r.actual_minutes) FROM study_records r WHERE r.plan_id=p.id AND r.user_id=p.user_id) actual_minutes,
+            (SELECT COUNT(*) FROM study_records r WHERE r.plan_id=p.id AND r.user_id=p.user_id) sessions,
+            (SELECT r.note FROM study_records r WHERE r.plan_id=p.id AND r.user_id=p.user_id
+                ORDER BY r.studied_on DESC,r.id DESC LIMIT 1) record_note
+            FROM study_plans p LEFT JOIN topics t ON t.id=p.topic_id LEFT JOIN subjects s ON s.id=t.subject_id";
     }
 }

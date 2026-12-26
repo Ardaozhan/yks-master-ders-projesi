@@ -4,7 +4,7 @@ use App\Core\Duration;
 $labels = ['planned' => 'Planlandı', 'in_progress' => 'Devam ediyor', 'completed' => 'Tamamlandı'];
 ?>
 <h1>Çalışma detayı</h1>
-<p><a href="<?= e(url('/gecmis')) ?>">Geçmişe dön</a></p>
+<p><a href="<?= e(url('/gecmis?' . http_build_query(array_intersect_key($_GET, array_flip(['baslangic','bitis','ders','konu','sayfa','oturum']))))) ?>">Geçmişe dön</a></p>
 <article class="card">
     <h2><?= e($plan['subject_name'] . ' — ' . $plan['topic_name']) ?></h2>
     <p>Sınav türü: <?= e($plan['exam_type']) ?></p>

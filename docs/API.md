@@ -1,5 +1,7 @@
 # API
 
+[Sürümlü öğrenci günlüğü API v1](redesign/mobile-v1.md) oturum, sayfalama, yeniden gönderim ve sürüm çatışması kurallarını açıklar.
+
 Planlar için oturum açmış öğrenci hesabı kullanıyorum. İstek ve yanıtlar UTF-8 JSON biçimindedir. Değişiklik isteklerinde `Content-Type: application/json` ve sayfadaki `csrf-token` meta değerini `X-CSRF-Token` başlığıyla gönderiyorum. `/api/konular` için giriş yapmış olmak yeterlidir.
 
 Başarılı yanıt örneği: `{"status":"ok","data":[],"error":null,"errors":null}`. Hata örneği: `{"status":"error","data":null,"error":"Alanları kontrol edin.","errors":{"target_minutes":"Geçersiz süre"}}`.
@@ -10,7 +12,7 @@ Başarılı yanıt örneği: `{"status":"ok","data":[],"error":null,"errors":nul
 | GET /api/plans/1 | Bana ait plan | 200, nesne | 404 bulunamadı |
 | POST /api/plans | Plan oluşturma | 201, nesne ve Location | 400, 415, 422 |
 | PUT /api/plans/1 | Plan alanlarını değiştirme | 200, nesne | 400, 404, 415, 422 |
-| PATCH /api/plans/1/status | Çalışma durumunu değiştirme | 200, nesne | 400, 404, 415, 422 |
+| PATCH /api/plans/1/status | Çalışma durumunu değiştirme | 200, nesne | 400, 404, 409, 415, 422 |
 | DELETE /api/plans/1 | Planı silme | 204, boş yanıt | 404 |
 | GET /api/subjects?tur=TYT | Etkin dersler | 200, liste | 400 |
 | GET /api/konular?ders=1 | Etkin konular | 200, liste | 400 |
@@ -25,7 +27,7 @@ POST ve PUT gövdesi örneği:
 
 PATCH gövdesi örneği: `{"status":"completed","actual_minutes":45,"note":"Tamamlandı"}`. Durum değerleri `planned`, `in_progress` ve `completed`; tamamlanan çalışma için süre zorunludur.
 
-POST ve PUT içindeki `note` plan notudur; PATCH içindeki `note` çalışma notudur. Yanıtta `note` plan notunu, `record_note` çalışma notunu içerir. Durum `planned` olduğunda çalışma kaydı ve notu kaldırılır.
+POST ve PUT içindeki `note` plan notudur; PATCH içindeki `note` çalışma notudur. Yanıtta `note` plan notunu, `record_note` çalışma notunu içerir. Durumu `planned` olarak değiştirmek süreyi veya çalışma notunu silmez. Plan silindiğinde oturumlar kendi tarihlerinde kalır. `actual_minutes` bağlı oturumların toplamıdır. Birden fazla oturum varsa PATCH ile toplu süre veya çalışma notu değişikliği 409 döndürür. Düzeltmeyi ilgili oturumdan yapın.
 
 Plan yanıtındaki `data` örneği:
 

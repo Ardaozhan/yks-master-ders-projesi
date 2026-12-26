@@ -56,7 +56,7 @@ final class PlanApiController
         }
         $data += ['status' => '', 'actual_minutes' => '', 'note' => $plan['record_note'] ?? ''];
         foreach (['status', 'actual_minutes', 'note'] as $field) {
-            if (!is_scalar($data[$field]) && $data[$field] !== null) {
+            if ((!is_scalar($data[$field]) && $data[$field] !== null) || is_bool($data[$field])) {
                 $this->respond(422, null, 'Alanları kontrol edin.', [$field => 'Geçersiz alan değeri.']);
                 return;
             }
@@ -69,7 +69,13 @@ final class PlanApiController
             return;
         }
         $repo = new PlanRepository();
-        if (!$repo->changeStatus($id, $this->userId(), $data)) {
+        try {
+            $updated = $repo->changeStatus($id, $this->userId(), $data);
+        } catch (\DomainException $error) {
+            $this->respond(409, null, $error->getMessage());
+            return;
+        }
+        if (!$updated) {
             $this->respond(404, null, 'Plan bulunamadı.');
             return;
         }
@@ -104,21 +110,21 @@ final class PlanApiController
         }
         $data['note'] = (string) $data['note'];
         $repo = new PlanRepository();
-        $errors = (new PlanValidator())->plan($data);
-        $topicId = is_int($data['topic_id']) || is_string($data['topic_id']) ? filter_var($data['topic_id'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) : false;
-        $subjectId = is_int($data['subject_id']) || is_string($data['subject_id']) ? filter_var($data['subject_id'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) : false;
-        $same = $topicId !== false && $subjectId !== false && $plan && (int) $plan['topic_id'] === $topicId
-            && (int) $plan['subject_id'] === $subjectId && $plan['exam_type'] === $data['type'];
-        if ($topicId === false || $subjectId === false || (!$same && !$repo->activeTopic($topicId, $subjectId, (string) $data['type']))) {
-            $errors['topic_id'] = 'Geçerli bir ders ve konu seçin.';
-        }
+        $errors = (new PlanValidator())->prepare($data, $plan);
         if ($errors) {
             $this->respond(422, null, 'Alanları kontrol edin.', $errors);
             return;
         }
-        $data['topic_id'] = $topicId;
-        $data['subject_id'] = $subjectId;
-        $id = $plan ? (int) $plan['id'] : $repo->create($this->userId(), $data);
+        try {
+            $id = $plan ? (int) $plan['id'] : $repo->create($this->userId(), $data);
+        } catch (\DomainException $e) {
+            $this->respond(409, null, $e->getMessage());
+            return;
+        }
+        if (!$repo->findForUser($id, $this->userId())) {
+            $this->respond(409, null, 'Bu plan daha önce kaldırılmış.');
+            return;
+        }
         if ($plan && !$repo->update($id, $this->userId(), $data)) {
             $this->respond(404, null, 'Plan bulunamadı.');
             return;
@@ -177,7 +183,7 @@ final class PlanApiController
 
     private function validDate(mixed $date): bool
     {
-        if (!is_string($date)) {
+        if (!is_string($date) || !preg_match('/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/D', $date)) {
             return false;
         }
         $parsed = DateTimeImmutable::createFromFormat('!Y-m-d', $date);
@@ -186,7 +192,7 @@ final class PlanApiController
 
     private function format(array $plan): array
     {
-        return ['id' => (int) $plan['id'], 'date' => $plan['plan_date'], 'exam_type' => $plan['exam_type'],
+        return ['id' => (int) $plan['id'], 'date' => $plan['plan_date'], 'exam_type' => $plan['exam_type'] ?? 'free',
             'subject' => ['id' => (int) $plan['subject_id'], 'name' => $plan['subject_name']],
             'topic' => ['id' => (int) $plan['topic_id'], 'name' => $plan['topic_name']],
             'target_minutes' => (int) $plan['target_minutes'], 'status' => $plan['status'],

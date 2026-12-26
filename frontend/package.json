@@ -1,0 +1,15 @@
+{
+  "name": "yks-master-agenda",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild agenda.js --bundle --minify --format=esm --target=es2020 --outfile=../public/assets/js/agenda.min.js --legal-comments=eof",
+    "test": "node --test agenda.test.js student.test.js exams.test.js mistakes.test.js"
+  },
+  "dependencies": {
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

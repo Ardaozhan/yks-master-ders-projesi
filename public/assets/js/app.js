@@ -78,68 +78,23 @@ const App = {
       this.options(subject, `/api/subjects?tur=${encodeURIComponent(type.value)}`, 'Ders seçin');
     });
     subject.addEventListener('change', async () => {
+      if (subject.dataset.historyTopics) {
+        const rows = JSON.parse(subject.dataset.historyTopics);
+        topic.replaceChildren(new Option('Tüm konular', ''));
+        for (const item of rows) {
+          if (String(item.subject_id) === subject.value) {
+            topic.add(new Option(item.name + (Number(item.is_active) ? '' : ' (pasif)'), item.id));
+          }
+        }
+        return;
+      }
       if (!subject.value) {
         topic._optionsRequestId = (topic._optionsRequestId || 0) + 1;
         topic.disabled = false;
         return topic.replaceChildren(new Option('Önce ders seçin', ''));
       }
-      const selected = subject.value;
-      await this.options(topic, `/api/konular?ders=${encodeURIComponent(selected)}`, subject.dataset.historyTopics ? 'Tüm konular' : 'Konu seçin');
-      if (subject.value !== selected) return;
-      if (subject.dataset.historyTopics && topic.options[0].textContent !== 'Yüklenemedi, tekrar deneyin.') {
-        const topics = JSON.parse(subject.dataset.historyTopics).filter(item => String(item.subject_id) === selected);
-        topic.replaceChildren(new Option('Tüm konular', ''));
-        topics.forEach(item => topic.add(new Option(item.name + (Number(item.is_active) ? '' : ' (pasif)'), item.id)));
-      }
+      await this.options(topic, `/api/konular?ders=${encodeURIComponent(subject.value)}`, 'Konu seçin');
     });
-  },
-  async status(form, card) {
-    const message = card.querySelector('[data-message]');
-    const payload = Object.fromEntries(new FormData(form));
-    try {
-      const plan = await this.request(`/api/plans/${card.dataset.planId}/status`, {
-        method: 'PATCH', body: JSON.stringify(payload),
-      });
-      const badge = card.querySelector('[data-badge]');
-      badge.className = `badge badge-${plan.status}`;
-      badge.textContent = { planned: 'Planlandı', in_progress: 'Devam ediyor', completed: 'Tamamlandı' }[plan.status];
-      const minutes = plan.actual_minutes;
-      if (plan.status === 'planned') {
-        form.elements.actual_minutes.value = '';
-        form.elements.note.value = '';
-      }
-      card.querySelector('[data-actual]').textContent = minutes === null ? '—' :
-        [Math.floor(minutes / 60) ? `${Math.floor(minutes / 60)} sa` : '', minutes % 60 ? `${minutes % 60} dk` : '']
-          .filter(Boolean).join(' ');
-      message.textContent = 'Çalışma durumu güncellendi.';
-      card.classList.remove('state-changed');
-      void card.offsetWidth;
-      card.classList.add('state-changed');
-      await this.refreshStats();
-    } catch (error) {
-      Object.entries(error.errors || {}).forEach(([name, text]) => {
-        if (form.elements[name]) this.error(form.elements[name], text);
-      });
-      message.textContent = error.errors ? 'Alanları kontrol edin.' : this.message;
-    }
-  },
-  async refreshStats() {
-    const strip = document.querySelector('[data-daily-stats]');
-    if (!strip) return;
-    try {
-      const plans = await this.request(`/api/plans?tarih=${encodeURIComponent(strip.dataset.date)}`);
-      const totals = plans.reduce((sum, plan) => ({
-        plans: sum.plans + 1, completed: sum.completed + (plan.status === 'completed' ? 1 : 0),
-        target: sum.target + Number(plan.target_minutes), actual: sum.actual + Number(plan.actual_minutes || 0),
-      }), { plans: 0, completed: 0, target: 0, actual: 0 });
-      const duration = minutes => minutes ? [Math.floor(minutes / 60) ? `${Math.floor(minutes / 60)} sa` : '',
-        minutes % 60 ? `${minutes % 60} dk` : ''].filter(Boolean).join(' ') : '0 dk';
-      Object.entries(totals).forEach(([key, value]) => {
-        strip.querySelector(`[data-stat="${key}"]`).textContent = ['target', 'actual'].includes(key) ? duration(value) : value;
-      });
-    } catch {
-      strip.setAttribute('aria-label', 'Günlük özet güncellenemedi; sayfayı yenileyin');
-    }
   },
   init() {
     const menu = document.querySelector('.menu-toggle');
@@ -147,21 +102,6 @@ const App = {
     const motion = window.matchMedia('(prefers-reduced-motion: no-preference)');
     if (motion.matches) {
       document.documentElement.classList.add('motion-ready');
-      document.querySelectorAll('.stats strong').forEach(element => {
-        const finalText = element.textContent;
-        const numbers = [...finalText.matchAll(/\d+/g)].map(match => Number(match[0]));
-        if (!numbers.length || !numbers.some(Boolean)) return;
-        const start = performance.now();
-        const tick = now => {
-          const fraction = Math.min((now - start) / 500, 1);
-          const eased = 1 - (1 - fraction) ** 3;
-          let index = 0;
-          element.textContent = finalText.replace(/\d+/g, () => String(Math.round(numbers[index++] * eased)));
-          if (fraction < 1) requestAnimationFrame(tick);
-          else element.textContent = finalText;
-        };
-        requestAnimationFrame(tick);
-      });
     }
     if (menu && nav) {
       const indicator = document.createElement('span');
@@ -234,29 +174,22 @@ const App = {
       });
     });
     document.querySelectorAll('form[method="post"]').forEach(form => {
+      if (form.closest('.journal')) return;
       form.noValidate = true;
       form.addEventListener('submit', async event => {
         if (event.defaultPrevented) return;
         if (form.dataset.confirm && !window.confirm(form.dataset.confirm)) { event.preventDefault(); return; }
-        if (!this.validate(form)) { event.preventDefault(); return; }
+        if (!this.validate(form)) {
+          event.preventDefault();
+          form.querySelector('[aria-invalid="true"]')?.focus();
+          return;
+        }
         if (form.hasAttribute('data-auth-form')) {
           const submit = form.querySelector('button[type="submit"]');
           submit.dataset.originalText = submit.textContent;
           submit.textContent = form.dataset.pending;
           submit.disabled = true;
         }
-        const card = form.closest('[data-plan-id]');
-        if (!card || (!form.hasAttribute('data-status-form') && !form.hasAttribute('data-delete-plan'))) return;
-        event.preventDefault();
-        if (form.hasAttribute('data-status-form')) return this.status(form, card);
-        try {
-          await this.request(`/api/plans/${card.dataset.planId}`, { method: 'DELETE' });
-          const notice = document.createElement('p');
-          notice.setAttribute('aria-live', 'polite');
-          notice.textContent = 'Plan silindi.';
-          card.replaceWith(notice);
-          await this.refreshStats();
-        } catch { card.querySelector('[data-message]').textContent = this.message; }
       });
     });
   },
